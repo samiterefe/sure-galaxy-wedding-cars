@@ -1,0 +1,116 @@
+@import "tailwindcss";
+
+/* ─────────────────────────── Design tokens ─────────────────────────── */
+@theme {
+  /* Ink — the near-black of polished paint */
+  --color-ink: #0b0b0c;
+  --color-ink-2: #131315;
+  --color-ink-3: #1c1c1f;
+  --color-ink-line: #2a2a2e;
+
+  /* Bone & paper — warm editorial neutrals */
+  --color-paper: #f7f4ee;
+  --color-bone: #ece6da;
+  --color-bone-line: #d9d1c1;
+  --color-stone: #8a8478;
+  --color-graphite: #4a4740;
+
+  /* Champagne brass — the single accent */
+  --color-brass: #c3a063;
+  --color-brass-light: #dcc496;
+  --color-brass-dark: #9c7c43;
+
+  /* Status */
+  --color-go: #3f9b6e;
+  --color-stop: #c2553f;
+
+  --font-sans: var(--font-inter-tight), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-instrument-serif), ui-serif, Georgia, serif;
+
+  --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --animate-fade-up: fade-up 0.8s var(--ease-out-quint) both;
+  --animate-fade-in: fade-in 0.5s ease-out both;
+
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(14px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+}
+
+/* ─────────────────────────── Base ─────────────────────────── */
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-paper text-ink font-sans;
+  }
+  ::selection {
+    @apply bg-brass text-ink;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-brass;
+  }
+  /* Date input calendar icon tint on dark surfaces */
+  .scheme-dark {
+    color-scheme: dark;
+  }
+}
+
+/* ─────────────────────────── Components ─────────────────────────── */
+@utility container-x {
+  @apply mx-auto w-full max-w-7xl px-5 sm:px-8;
+}
+@utility eyebrow {
+  @apply text-[0.7rem] font-semibold tracking-[0.22em] uppercase;
+}
+@utility display {
+  @apply font-display font-normal tracking-[-0.01em] leading-[0.95];
+}
+
+@utility btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3.5 text-sm font-semibold tracking-wide transition-all duration-300 ease-out-quint disabled:cursor-not-allowed disabled:opacity-50;
+}
+@utility btn-brass {
+  @apply btn bg-brass text-ink hover:bg-brass-light;
+}
+@utility btn-light {
+  @apply btn bg-paper text-ink hover:bg-white;
+}
+@utility btn-dark {
+  @apply btn bg-ink text-paper hover:bg-ink-3;
+}
+@utility btn-ghost-light {
+  @apply btn border border-white/25 text-paper hover:border-white/60 hover:bg-white/5;
+}
+@utility btn-ghost-dark {
+  @apply btn border border-ink/20 text-ink hover:border-ink/60;
+}
+
+@utility field-label {
+  @apply eyebrow mb-2 block text-stone;
+}
+@utility field {
+  @apply w-full rounded-xl border border-bone-line bg-white px-4 py-3 text-sm text-ink transition placeholder:text-stone/70 focus:border-ink focus:outline-none;
+}
+@utility field-dark {
+  @apply w-full rounded-xl border border-ink-line bg-ink-2 px-4 py-3 text-sm text-paper transition focus:border-brass focus:outline-none;
+}
+
+@utility grain {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
+}
+
+/* Leave room for the fixed mobile booking bar on vehicle pages. */
+@media (max-width: 1023px) {
+  body:has(#mobile-book-bar) footer {
+    padding-bottom: 72px;
+  }
+}

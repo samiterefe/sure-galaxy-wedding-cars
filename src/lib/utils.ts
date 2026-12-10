@@ -1,0 +1,74 @@
+import { siteConfig } from "@/config/site";
+
+/** Joins class names, skipping falsy values. */
+export function cn(...classes: Array<string | false | null | undefined>): string {
+  return classes.filter(Boolean).join(" ");
+}
+
+const numberFormatter = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
+
+/** 12000 → "12,000" */
+export function formatNumber(value: number): string {
+  return numberFormatter.format(value);
+}
+
+/** 12000 → "12,000 ETB" */
+export function formatPrice(value: number): string {
+  return `${formatNumber(value)} ${siteConfig.currency}`;
+}
+
+/** Builds a properly encoded wa.me link with an optional pre-filled message. */
+export function whatsappLink(message?: string): string {
+  const base = `https://wa.me/${siteConfig.whatsappNumber}`;
+  return message ? `${base}?text=${encodeURIComponent(message)}` : base;
+}
+
+export const telLink = (): string => `tel:${siteConfig.phoneE164}`;
+export const mailLink = (subject?: string): string =>
+  subject ? `mailto:${siteConfig.email}?subject=${encodeURIComponent(subject)}` : `mailto:${siteConfig.email}`;
+
+/* ─────────────────────────── Dates ─────────────────────────── */
+/* All dates are handled as "YYYY-MM-DD" strings (what <input type="date"> uses). */
+
+/** Local calendar date as YYYY-MM-DD. */
+export function toISODate(date: Date): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+function parseISODate(iso: string): Date | null {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
+  if (!match) return null;
+  const [, y, m, d] = match;
+  return new Date(Date.UTC(Number(y), Number(m) - 1, Number(d)));
+}
+
+export function addDays(iso: string, days: number): string {
+  const date = parseISODate(iso);
+  if (!date) return iso;
+  date.setUTCDate(date.getUTCDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
+/** Whole days between two YYYY-MM-DD dates (end − start). Returns 0 on invalid input. */
+export function daysBetween(startISO: string, endISO: string): number {
+  const start = parseISODate(startISO);
+  const end = parseISODate(endISO);
+  if (!start || !end) return 0;
+  return Math.round((end.getTime() - start.getTime()) / 86_400_000);
+}
+
+/** "2026-12-09" → "Wed, 9 Dec 2026" */
+export function formatDisplayDate(iso: string): string {
+  const date = parseISODate(iso);
+  if (!date) return iso;
+  return new Intl.DateTimeFormat("en-GB", {
+    weekday: "short",
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+    timeZone: "UTC",
+  }).format(date);
+}
