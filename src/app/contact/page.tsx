@@ -4,17 +4,18 @@ import type { LucideIcon } from "lucide-react";
 import type { ComponentType, SVGProps } from "react";
 import { siteConfig } from "@/config/site";
 import { cn, mailLink, telLink, whatsappLink } from "@/lib/utils";
-import { WhatsAppIcon } from "@/components/Icons";
+import { TikTokIcon, WhatsAppIcon } from "@/components/Icons";
 import { ContactForm } from "./ContactForm";
 
 export const metadata: Metadata = {
   title: "Contact",
-  description: `Call, WhatsApp or email ${siteConfig.name}. Business hours, location and a quick inquiry form.`,
+  description: `Call or WhatsApp ${siteConfig.name} on ${siteConfig.phoneDisplay}, or follow ${siteConfig.tiktok.handle} on TikTok.`,
 };
 
 interface ContactChannel {
   label: string;
   value: string;
+  detail?: string;
   href: string;
   cta: string;
   icon: LucideIcon | ComponentType<SVGProps<SVGSVGElement>>;
@@ -22,18 +23,39 @@ interface ContactChannel {
   featured?: boolean;
 }
 
+const emailHref = mailLink(`Rental inquiry — ${siteConfig.name}`);
+
 const channels: ContactChannel[] = [
   {
     label: "WhatsApp",
     value: siteConfig.phoneDisplay,
+    detail: siteConfig.phoneInternational,
     href: whatsappLink(`Hello ${siteConfig.name}, I have a question about renting a car.`),
     cta: "Start a chat",
     icon: WhatsAppIcon,
     external: true,
     featured: true,
   },
-  { label: "Phone", value: siteConfig.phoneDisplay, href: telLink(), cta: "Call now", icon: Phone },
-  { label: "Email", value: siteConfig.email, href: mailLink(`Rental inquiry — ${siteConfig.name}`), cta: "Send an email", icon: Mail },
+  {
+    label: "Phone",
+    value: siteConfig.phoneDisplay,
+    detail: siteConfig.phoneInternational,
+    href: telLink(),
+    cta: "Call now",
+    icon: Phone,
+  },
+  {
+    label: "TikTok",
+    value: siteConfig.tiktok.handle,
+    detail: "Follow Galaxy on TikTok",
+    href: siteConfig.tiktok.url,
+    cta: "Open TikTok",
+    icon: TikTokIcon,
+    external: true,
+  },
+  ...(siteConfig.email && emailHref
+    ? [{ label: "Email", value: siteConfig.email, href: emailHref, cta: "Send an email", icon: Mail }]
+    : []),
 ];
 
 export default function ContactPage() {
@@ -50,10 +72,12 @@ export default function ContactPage() {
             Talk to a person, <em className="text-brass-light">not a portal.</em>
           </h1>
           <p className="mt-6 max-w-xl text-white/55">
-            Questions, quotes or a last-minute car — reach the team directly. WhatsApp is the fastest way to get an answer.
+            Wedding dates, convoy quotes or a last-minute car — reach {siteConfig.name} directly on{" "}
+            {siteConfig.phoneDisplay}. WhatsApp is the quickest way to plan your cars.
           </p>
           <p className="mt-6 inline-flex items-center gap-2 rounded-full border border-white/15 px-3 py-1.5 text-xs text-white/50">
-            <span className="size-1.5 rounded-full bg-brass" /> Contact details below are placeholders for this demo
+            <span className="size-1.5 rounded-full bg-brass" /> {siteConfig.name} · {siteConfig.location.city},{" "}
+            {siteConfig.location.country}
           </p>
         </div>
       </section>
@@ -61,7 +85,7 @@ export default function ContactPage() {
       {/* Channel cards */}
       <section className="container-x relative z-10 -mt-24 sm:-mt-28">
         <ul className="grid gap-4 md:grid-cols-3">
-          {channels.map(({ label, value, href, cta, icon: Icon, external, featured }) => (
+          {channels.map(({ label, value, detail, href, cta, icon: Icon, external, featured }) => (
             <li key={label}>
               <a
                 href={href}
@@ -81,6 +105,7 @@ export default function ContactPage() {
                 </div>
                 <p className={cn("eyebrow mt-10", featured ? "text-ink/60" : "text-stone")}>{label}</p>
                 <p className="mt-2 text-xl font-semibold tracking-tight break-all">{value}</p>
+                {detail && <p className={cn("mt-1 text-sm", featured ? "text-ink/65" : "text-stone")}>{detail}</p>}
                 <p className={cn("mt-6 text-sm font-semibold underline-offset-4 group-hover:underline", featured ? "text-ink" : "text-graphite")}>
                   {cta}
                 </p>
@@ -105,8 +130,8 @@ export default function ContactPage() {
             ))}
           </dl>
           <p className="mt-6 rounded-xl bg-paper p-4 text-xs leading-relaxed text-graphite">
-            <span className="font-semibold text-ink">WhatsApp messages are answered around the clock.</span> Hours shown are
-            placeholder office times for vehicle pickup and returns.
+            <span className="font-semibold text-ink">Office hours to be confirmed.</span> Times shown are placeholders — for
+            wedding days and early pickups, message {siteConfig.phoneDisplay} on WhatsApp.
           </p>
         </div>
 
@@ -140,9 +165,11 @@ export default function ContactPage() {
           <div className="absolute inset-x-5 bottom-5 flex flex-col justify-between gap-4 rounded-2xl border border-white/10 bg-ink/80 p-5 backdrop-blur-xl sm:flex-row sm:items-center">
             <div>
               <p className="eyebrow text-brass">Location</p>
-              <p className="mt-2 font-semibold">{siteConfig.location.line1}</p>
+              <p className="mt-2 font-semibold">
+                {siteConfig.location.city} — {siteConfig.location.line1}
+              </p>
               <p className="text-sm text-white/50">
-                {siteConfig.location.line2} · {siteConfig.location.city}, {siteConfig.location.country}
+                Office address placeholder · {siteConfig.location.city}, {siteConfig.location.country}
               </p>
             </div>
             <span className="shrink-0 rounded-full border border-white/15 px-3 py-1.5 text-[0.68rem] tracking-wide text-white/50 uppercase">

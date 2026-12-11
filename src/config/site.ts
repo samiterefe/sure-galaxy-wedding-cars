@@ -1,7 +1,7 @@
 /**
  * ─────────────────────────────────────────────────────────────
  *  SITE CONFIG — the single source of truth for business details.
- *  Every value marked PLACEHOLDER must be replaced before launch.
+ *  Values marked TO CONFIRM still need the client's final input.
  * ─────────────────────────────────────────────────────────────
  */
 
@@ -14,44 +14,56 @@ export interface BusinessHours {
 
 export interface SiteConfig {
   name: string;
+  /** Short form used in running text ("Why Galaxy"). */
   shortName: string;
+  /** Large wordmark in the logo, e.g. "GALAXY". */
+  wordmark: string;
+  /** Small tag under the wordmark, e.g. "Wedding Cars". */
+  wordmarkTag: string;
   tagline: string;
   description: string;
   currency: string;
-  /** International format, digits only, no "+" — used for wa.me links. PLACEHOLDER */
+  /** International format, digits only, no "+" — used for wa.me links. */
   whatsappNumber: string;
-  /** E.164 format used for tel: links. PLACEHOLDER */
+  /** E.164 format used for tel: links. */
   phoneE164: string;
-  /** Human-readable phone. PLACEHOLDER */
+  /** Local format shown as the main number. */
   phoneDisplay: string;
-  /** PLACEHOLDER */
-  email: string;
-  /** PLACEHOLDER */
+  /** International format shown alongside the local number. */
+  phoneInternational: string;
+  /** Optional — leave undefined to hide email everywhere. */
+  email?: string;
+  tiktok: { handle: string; url: string };
   location: {
+    /** TO CONFIRM — exact office address / map pin. */
     line1: string;
-    line2: string;
     city: string;
     country: string;
   };
+  /** TO CONFIRM — placeholder office hours. */
   hours: BusinessHours[];
-  /** Show the dismissible "demo preview" bar at the top of every page. */
+  /** Show the dismissible preview bar at the top of every page. */
   showDemoNotice: boolean;
+  demoNotice: string;
 }
 
 export const siteConfig: SiteConfig = {
-  name: "Surafel Car Rental",
-  shortName: "Surafel",
-  tagline: "Executive, wedding & everyday rentals",
+  name: "Galaxy Wedding Cars",
+  shortName: "Galaxy",
+  wordmark: "GALAXY",
+  wordmarkTag: "Wedding Cars",
+  tagline: "Luxury Convoys & Executive Rentals in Addis Ababa",
   description:
-    "Rent executive sedans, wedding convoys, limousines, SUVs and economy cars. Transparent daily rates in ETB, self-drive or chauffeur, confirmed directly on WhatsApp.",
+    "Luxury wedding convoys, bridal limousines and executive Mercedes & SUV rentals across Addis Ababa — clear daily rates in ETB and direct booking on WhatsApp.",
   currency: "ETB",
-  whatsappNumber: "251900000000",
-  phoneE164: "+251900000000",
-  phoneDisplay: "+251 90 000 0000",
-  email: "hello@example.com",
+  whatsappNumber: "251912623155",
+  phoneE164: "+251912623155",
+  phoneDisplay: "0912 623 155",
+  phoneInternational: "+251 91 262 3155",
+  email: undefined,
+  tiktok: { handle: "@sure.galaxy", url: "https://www.tiktok.com/@sure.galaxy" },
   location: {
-    line1: "Office address to be confirmed",
-    line2: "Placeholder location",
+    line1: "Exact Office Pin To Be Added",
     city: "Addis Ababa",
     country: "Ethiopia",
   },
@@ -65,6 +77,8 @@ export const siteConfig: SiteConfig = {
     { day: "Sunday", hours: "By appointment", closed: true },
   ],
   showDemoNotice: true,
+  demoNotice:
+    "Website Preview Concept for Galaxy Wedding Cars — Sample fleet pricing & availability shown for demonstration.",
 };
 
 export const navLinks: ReadonlyArray<{ href: string; label: string }> = [

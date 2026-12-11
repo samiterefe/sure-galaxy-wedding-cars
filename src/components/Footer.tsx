@@ -4,10 +4,12 @@ import { navLinks, siteConfig } from "@/config/site";
 import { CATEGORIES } from "@/data/vehicles";
 import { mailLink, telLink, whatsappLink } from "@/lib/utils";
 import { Logo } from "@/components/Logo";
-import { WhatsAppIcon } from "@/components/Icons";
+import { TikTokIcon, WhatsAppIcon } from "@/components/Icons";
 
 export function Footer() {
   const year = new Date().getFullYear();
+  const email = mailLink();
+
   return (
     <footer className="relative overflow-hidden bg-ink text-paper">
       <div className="container-x relative pt-20 pb-10">
@@ -15,14 +17,20 @@ export function Footer() {
           <div className="lg:col-span-5">
             <Logo />
             <p className="mt-6 max-w-sm text-sm leading-relaxed text-white/50">{siteConfig.description}</p>
-            <a
-              href={whatsappLink()}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-ghost-light mt-8 px-5 py-3 text-xs"
-            >
-              <WhatsAppIcon className="size-4 text-brass" /> Start a WhatsApp chat
-            </a>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className="btn-ghost-light px-5 py-3 text-xs">
+                <WhatsAppIcon className="size-4 text-brass" /> Chat on WhatsApp
+              </a>
+              <a
+                href={siteConfig.tiktok.url}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${siteConfig.name} on TikTok`}
+                className="btn-ghost-light px-5 py-3 text-xs"
+              >
+                <TikTokIcon className="size-4 text-brass" /> {siteConfig.tiktok.handle}
+              </a>
+            </div>
           </div>
 
           <div className="lg:col-span-2">
@@ -55,21 +63,46 @@ export function Footer() {
             <p className="eyebrow text-white/35">Reach us</p>
             <ul className="mt-5 space-y-4 text-sm text-white/70">
               <li>
-                <a href={telLink()} className="flex items-center gap-3 transition hover:text-brass">
-                  <Phone className="size-4 text-brass" aria-hidden="true" /> {siteConfig.phoneDisplay}
+                <a href={telLink()} className="flex items-start gap-3 transition hover:text-brass">
+                  <Phone className="mt-0.5 size-4 shrink-0 text-brass" aria-hidden="true" />
+                  <span>
+                    {siteConfig.phoneDisplay}
+                    <span className="block text-xs text-white/40">{siteConfig.phoneInternational}</span>
+                  </span>
                 </a>
               </li>
               <li>
-                <a href={mailLink()} className="flex items-center gap-3 transition hover:text-brass">
-                  <Mail className="size-4 text-brass" aria-hidden="true" /> {siteConfig.email}
+                <a
+                  href={whatsappLink()}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-3 transition hover:text-brass"
+                >
+                  <WhatsAppIcon className="size-4 shrink-0 text-brass" /> WhatsApp {siteConfig.phoneDisplay}
                 </a>
               </li>
+              <li>
+                <a
+                  href={siteConfig.tiktok.url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-3 transition hover:text-brass"
+                >
+                  <TikTokIcon className="size-4 shrink-0 text-brass" /> {siteConfig.tiktok.handle}
+                </a>
+              </li>
+              {email && (
+                <li>
+                  <a href={email} className="flex items-center gap-3 transition hover:text-brass">
+                    <Mail className="size-4 shrink-0 text-brass" aria-hidden="true" /> {siteConfig.email}
+                  </a>
+                </li>
+              )}
               <li className="flex items-start gap-3">
                 <MapPin className="mt-0.5 size-4 shrink-0 text-brass" aria-hidden="true" />
                 <span>
-                  {siteConfig.location.line1}
-                  <br />
                   {siteConfig.location.city}, {siteConfig.location.country}
+                  <span className="block text-xs text-white/40">{siteConfig.location.line1}</span>
                 </span>
               </li>
             </ul>
@@ -78,17 +111,17 @@ export function Footer() {
 
         <p
           aria-hidden="true"
-          className="display pointer-events-none mt-20 text-[18vw] leading-[0.8] text-white/[0.04] select-none lg:text-[13rem]"
+          className="display pointer-events-none mt-20 text-[18vw] leading-[0.8] tracking-[0.08em] text-white/[0.04] select-none lg:text-[13rem]"
         >
-          {siteConfig.shortName}
+          {siteConfig.wordmark}
         </p>
 
         <div className="mt-6 flex flex-col gap-3 border-t border-white/10 pt-6 text-xs text-white/35 sm:flex-row sm:items-center sm:justify-between">
           <p>
-            © {year} {siteConfig.name}. Demo preview.
+            © {year} {siteConfig.name} · {siteConfig.location.city}
           </p>
           <p>
-            Rates shown are sample figures in {siteConfig.currency}. Contact details are placeholders.{" "}
+            Website preview — fleet rates and availability are sample figures in {siteConfig.currency}.{" "}
             <Link href="/credits/" className="underline underline-offset-2 transition hover:text-brass">
               Photo credits
             </Link>

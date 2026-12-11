@@ -24,8 +24,11 @@ export function whatsappLink(message?: string): string {
 }
 
 export const telLink = (): string => `tel:${siteConfig.phoneE164}`;
-export const mailLink = (subject?: string): string =>
-  subject ? `mailto:${siteConfig.email}?subject=${encodeURIComponent(subject)}` : `mailto:${siteConfig.email}`;
+/** mailto: link, or null when no email is configured in siteConfig. */
+export function mailLink(subject?: string): string | null {
+  if (!siteConfig.email) return null;
+  return subject ? `mailto:${siteConfig.email}?subject=${encodeURIComponent(subject)}` : `mailto:${siteConfig.email}`;
+}
 
 /* ─────────────────────────── Dates ─────────────────────────── */
 /* All dates are handled as "YYYY-MM-DD" strings (what <input type="date"> uses). */

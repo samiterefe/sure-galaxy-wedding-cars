@@ -1,4 +1,17 @@
-# Surafel Car Rental — static demo
+# Galaxy Wedding Cars — website preview
+
+Website preview concept for **Galaxy Wedding Cars** (Addis Ababa, Ethiopia): luxury wedding convoys,
+bridal limousines and executive Mercedes & SUV rentals with direct WhatsApp booking.
+
+| | |
+|---|---|
+| Phone | 0912 623 155 · +251 91 262 3155 (`tel:+251912623155`) |
+| WhatsApp | `https://wa.me/251912623155` |
+| TikTok | [@sure.galaxy](https://www.tiktok.com/@sure.galaxy) |
+| Location | Addis Ababa, Ethiopia — exact office pin to be added |
+
+Fleet rates and availability are sample figures for demonstration; the top banner says so and can be
+turned off in `src/config/site.ts`.
 
 Next.js 16 (App Router) · React 19 · TypeScript (strict) · Tailwind CSS v4 · lucide-react.
 100% static export: no backend, no API routes, no payments.
@@ -41,10 +54,13 @@ is replaced, the `/credits` page and footer link can be removed.
 
 | What | Where |
 | --- | --- |
-| Name, phone, WhatsApp, email, address, hours, currency, demo banner on/off | `src/config/site.ts` |
+| Brand name & wordmark, phone, WhatsApp, TikTok, optional email, address, hours, currency, preview banner text & on/off | `src/config/site.ts` |
 | Vehicles, rates, availability, specs, amenities, gallery images | `src/data/vehicles.ts` |
 | Colours & fonts | `src/app/globals.css` (`@theme`) and `src/app/layout.tsx` |
 | Map | `src/app/contact/page.tsx` — replace the placeholder block with a Google Maps `<iframe>` |
 
-Set `showDemoNotice: false` in `site.ts` to remove the demo bar at launch.
+Still to confirm with the client: exact office address / map pin, office hours, an email address
+(optional — email is hidden while `email` is unset), and real daily rates.
+
+Set `showDemoNotice: false` in `site.ts` to remove the preview banner at launch.
 Any image that fails to load is replaced automatically with a styled silhouette card (`SafeImage`).

@@ -23,23 +23,23 @@ import { WhatsAppIcon } from "@/components/Icons";
 const pillars = [
   {
     icon: BadgeCheck,
-    title: "Well-maintained fleet",
-    body: "Every car is cleaned, inspected and checked before it leaves — so the only surprise is how good it looks.",
+    title: "Wedding-ready presentation",
+    body: "Cars are detailed before every booking and can be dressed with ribbons and flowers for the big day.",
   },
   {
     icon: ReceiptText,
     title: "Transparent daily pricing",
-    body: "One clear daily rate per vehicle in ETB. Estimate your total on any car page before you ever message us.",
+    body: "One clear daily rate per car in ETB. Estimate your whole convoy on any car page before you message us.",
   },
   {
     icon: KeyRound,
-    title: "Self-drive or chauffeur",
-    body: "Take the keys yourself, or let a professional driver handle the city while you handle the day.",
+    title: "Chauffeur or self-drive",
+    body: "Let a professional driver handle the procession, or take the keys yourself for everyday trips.",
   },
   {
     icon: Clock3,
-    title: "Direct 24/7 WhatsApp",
-    body: "No call centres or booking portals. Message the team directly, any time, and get a real answer.",
+    title: "Direct WhatsApp booking",
+    body: "No call centres or booking portals. Message Galaxy directly and plan your cars with a real person.",
   },
 ] as const;
 
@@ -57,7 +57,7 @@ const steps = [
   {
     icon: WhatsAppIcon,
     title: "Confirm directly on WhatsApp",
-    body: "One tap sends a pre-filled message with your car, dates and estimate. We confirm the details with you.",
+    body: "One tap sends a pre-filled message with your car, dates and estimate to Galaxy, who confirms the details with you.",
   },
 ] as const;
 
@@ -86,22 +86,29 @@ export default function HomePage() {
 
         <div className="container-x flex min-h-[calc(100dvh-72px)] flex-col justify-end pt-20 pb-10 sm:pb-14 lg:min-h-[820px]">
           <div className="max-w-3xl">
-            <p className="eyebrow flex animate-fade-up items-center gap-3 text-brass">
-              <span className="h-px w-10 bg-brass" />
-              {siteConfig.location.city} · Executive · Wedding · Everyday
+            <p className="inline-flex animate-fade-up items-center gap-2.5 rounded-full border border-brass/40 bg-ink/40 px-4 py-2 text-[0.68rem] font-semibold tracking-[0.24em] text-brass uppercase backdrop-blur">
+              <span className="size-1.5 rounded-full bg-brass" />
+              {siteConfig.name} • {siteConfig.location.city}
             </p>
-            <h1 className="display mt-6 animate-fade-up text-[3.4rem] [animation-delay:80ms] sm:text-7xl lg:text-[6.5rem]">
-              Arrive like
-              <br />
-              <em className="text-brass-light">it matters.</em>
+            <h1 className="mt-7 animate-fade-up [animation-delay:80ms]">
+              <span className="display block text-[4.2rem] tracking-[0.04em] text-brass-light sm:text-8xl lg:text-[9rem]">
+                Galaxy
+              </span>
+              <span className="display mt-1 block text-[2.6rem] text-paper sm:text-6xl lg:text-[4.5rem]">
+                Wedding <em>Cars</em>
+              </span>
+              <span className="mt-6 flex items-center gap-4 text-sm font-semibold tracking-[0.2em] text-white/80 uppercase sm:text-base">
+                <span aria-hidden="true" className="h-px w-10 bg-brass" />
+                Luxury Convoys &amp; Executive Rentals
+              </span>
             </h1>
             <p className="mt-7 max-w-xl animate-fade-up text-base leading-relaxed text-white/65 [animation-delay:160ms] sm:text-lg">
-              Executive sedans, wedding convoys, limousines and dependable everyday cars — clear daily rates in{" "}
-              {siteConfig.currency}, self-drive or chauffeur, confirmed in a single WhatsApp message.
+              Luxury wedding convoys, bridal limousines and executive Mercedes &amp; SUV rentals across{" "}
+              {siteConfig.location.city} — clear daily rates in {siteConfig.currency} and direct booking on WhatsApp.
             </p>
             <div className="mt-9 flex animate-fade-up flex-wrap gap-3 [animation-delay:240ms]">
               <Link href="/fleet/" className="btn-brass">
-                Explore Fleet <ArrowRight className="size-4" aria-hidden="true" />
+                Explore the Fleet <ArrowRight className="size-4" aria-hidden="true" />
               </Link>
               <a
                 href={whatsappLink(`Hello ${siteConfig.name}, I'd like to ask about renting a car.`)}
@@ -109,7 +116,7 @@ export default function HomePage() {
                 rel="noopener noreferrer"
                 className="btn-ghost-light"
               >
-                <WhatsAppIcon className="size-4" /> WhatsApp Us
+                <WhatsAppIcon className="size-4" /> WhatsApp {siteConfig.phoneDisplay}
               </a>
             </div>
           </div>
@@ -133,13 +140,13 @@ export default function HomePage() {
         <div className="container-x">
           <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
             <SectionHeading
-              eyebrow="Featured fleet"
+              eyebrow="The Galaxy fleet"
               title={
                 <>
                   Chosen for the <em>moments</em> that count.
                 </>
               }
-              intro="From bridal flagships to executive sedans and go-anywhere SUVs — a few of the cars clients ask for most."
+              intro="Classic white convoy Mercedes, the beloved “Smiling” E-Class, executive W211s and a bridal stretch limousine."
             />
             <Link href="/fleet/" className="btn-ghost-dark shrink-0">
               View all {vehicles.length} vehicles <ArrowRight className="size-4" aria-hidden="true" />
@@ -159,13 +166,13 @@ export default function HomePage() {
         <div className="container-x grid gap-16 lg:grid-cols-12">
           <div className="lg:col-span-4">
             <SectionHeading
-              eyebrow={`Why rent with ${siteConfig.shortName}`}
+              eyebrow={`Why ${siteConfig.name}`}
               title={
                 <>
                   Simple, honest, <em>well kept.</em>
                 </>
               }
-              intro="No hidden fees in fine print and no booking maze — just well-presented cars and a direct line to the people who look after them."
+              intro="No hidden fees in fine print and no booking maze — just beautifully presented cars and a direct line to the team who looks after them."
             />
           </div>
           <ul className="grid gap-px overflow-hidden rounded-2xl border border-bone-line bg-bone-line sm:grid-cols-2 lg:col-span-8">
@@ -236,22 +243,22 @@ export default function HomePage() {
                   <Sparkles className="size-3.5" aria-hidden="true" /> Custom requests
                 </p>
                 <h2 className="display mt-5 text-4xl text-ink sm:text-5xl lg:text-6xl">
-                  Planning a convoy, a delegation or a long stay?
+                  Planning a wedding convoy?
                 </h2>
                 <p className="mt-6 max-w-lg text-base leading-relaxed text-ink/75">
-                  Multi-car wedding convoys, corporate accounts, airport transfers and monthly rentals are quoted
-                  individually. Tell us what you need — we&rsquo;ll put together the cars and a price.
+                  Matched white or black Mercedes convoys with a bridal limousine, plus corporate, airport and long-term
+                  rentals — all quoted individually. Tell Galaxy your date and we&rsquo;ll put together the cars and a price.
                 </p>
                 <div className="mt-9 flex flex-wrap gap-3">
                   <a
                     href={whatsappLink(
-                      `Hello ${siteConfig.name}, I'd like a custom quote (convoy / corporate / long-term rental).`,
+                      `Hello ${siteConfig.name}, I'd like a quote for a wedding convoy / custom rental.`,
                     )}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="btn-dark"
                   >
-                    <WhatsAppIcon className="size-4" /> Get a quote on WhatsApp
+                    <WhatsAppIcon className="size-4" /> Get a convoy quote
                   </a>
                   <a href={telLink()} className="btn border border-ink/25 text-ink hover:bg-ink/5">
                     <Phone className="size-4" aria-hidden="true" /> {siteConfig.phoneDisplay}

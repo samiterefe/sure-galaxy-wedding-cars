@@ -7,7 +7,7 @@ import { Menu, Phone, X } from "lucide-react";
 import { navLinks, siteConfig } from "@/config/site";
 import { cn, telLink, whatsappLink } from "@/lib/utils";
 import { Logo } from "@/components/Logo";
-import { WhatsAppIcon } from "@/components/Icons";
+import { TikTokIcon, WhatsAppIcon } from "@/components/Icons";
 
 function isActive(pathname: string, href: string): boolean {
   const clean = (p: string) => (p.length > 1 ? p.replace(/\/$/, "") : p);
@@ -142,7 +142,14 @@ export function Navbar() {
             <a href={telLink()} className="btn-ghost-light w-full">
               <Phone className="size-4" aria-hidden="true" /> Call directly
             </a>
-            <p className="mt-2 text-center text-xs text-white/35">Placeholder contact details — demo only</p>
+            <a
+              href={siteConfig.tiktok.url}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-2 flex items-center justify-center gap-2 text-sm text-white/55 transition hover:text-paper"
+            >
+              <TikTokIcon className="size-4" /> {siteConfig.tiktok.handle}
+            </a>
           </div>
         </div>
       </div>
