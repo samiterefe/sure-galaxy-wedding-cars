@@ -29,7 +29,7 @@ const channels: ContactChannel[] = [
   {
     label: "WhatsApp",
     value: siteConfig.phoneDisplay,
-    detail: siteConfig.phoneInternational,
+    detail: siteConfig.phoneLocal,
     href: whatsappLink(`Hello ${siteConfig.name}, I have a question about renting a car.`),
     cta: "Start a chat",
     icon: WhatsAppIcon,
@@ -39,7 +39,7 @@ const channels: ContactChannel[] = [
   {
     label: "Phone",
     value: siteConfig.phoneDisplay,
-    detail: siteConfig.phoneInternational,
+    detail: siteConfig.phoneLocal,
     href: telLink(),
     cta: "Call now",
     icon: Phone,
@@ -47,7 +47,7 @@ const channels: ContactChannel[] = [
   {
     label: "TikTok",
     value: siteConfig.tiktok.handle,
-    detail: "Follow Galaxy on TikTok",
+    detail: "Follow Sure.Galaxy on TikTok",
     href: siteConfig.tiktok.url,
     cta: "Open TikTok",
     icon: TikTokIcon,
@@ -76,8 +76,8 @@ export default function ContactPage() {
             {siteConfig.phoneDisplay}. WhatsApp is the quickest way to plan your cars.
           </p>
           <p className="mt-6 inline-flex items-center gap-2 rounded-full border border-white/15 px-3 py-1.5 text-xs text-white/50">
-            <span className="size-1.5 rounded-full bg-brass" /> {siteConfig.name} · {siteConfig.location.city},{" "}
-            {siteConfig.location.country}
+            <span className="size-1.5 rounded-full bg-brass" /> {siteConfig.location.area}, {siteConfig.location.line1},{" "}
+            {siteConfig.location.city}
           </p>
         </div>
       </section>
@@ -135,46 +135,33 @@ export default function ContactPage() {
           </p>
         </div>
 
-        {/* Map placeholder — replace with a Google Maps <iframe> once the address is confirmed. */}
-        <div className="relative min-h-[420px] overflow-hidden rounded-3xl bg-ink-2 text-paper">
-          <div
-            aria-hidden="true"
-            className="absolute inset-0 opacity-60 [background-image:linear-gradient(rgba(255,255,255,0.05)_1px,transparent_1px),linear-gradient(90deg,rgba(255,255,255,0.05)_1px,transparent_1px)] [background-size:36px_36px]"
-          />
-          <svg aria-hidden="true" viewBox="0 0 600 420" preserveAspectRatio="xMidYMid slice" className="absolute inset-0 h-full w-full">
-            <g fill="none" stroke="rgba(255,255,255,0.10)" strokeWidth="14" strokeLinecap="round">
-              <path d="M-20 300 C120 280 200 200 320 210 S520 120 640 90" />
-              <path d="M140 -20 C160 120 220 240 200 460" />
-            </g>
-            <g fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth="6">
-              <path d="M-20 120 L640 170" />
-              <path d="M420 -20 L380 460" />
-              <path d="M-20 390 C200 360 380 400 640 330" />
-            </g>
-            <g fill="none" stroke="rgba(195,160,99,0.55)" strokeWidth="2" strokeDasharray="6 8">
-              <path d="M200 460 C205 330 250 230 300 210" />
-            </g>
-            <circle cx="300" cy="210" r="60" fill="rgba(195,160,99,0.06)" stroke="rgba(195,160,99,0.25)" />
-            <circle cx="300" cy="210" r="28" fill="rgba(195,160,99,0.12)" />
-          </svg>
-          <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2">
-            <span className="grid size-12 place-items-center rounded-full bg-brass text-ink shadow-[0_0_0_8px_rgba(195,160,99,0.2)]">
-              <MapPin className="size-5" aria-hidden="true" />
-            </span>
-          </div>
-          <div className="absolute inset-x-5 bottom-5 flex flex-col justify-between gap-4 rounded-2xl border border-white/10 bg-ink/80 p-5 backdrop-blur-xl sm:flex-row sm:items-center">
+        {/* Live Google Map — URLs live in siteConfig.mapEmbedUrl / mapLinkUrl. */}
+        <div className="flex flex-col overflow-hidden rounded-3xl border border-bone-line bg-white">
+          <div className="flex flex-col justify-between gap-4 p-6 sm:flex-row sm:items-center sm:p-7">
             <div>
-              <p className="eyebrow text-brass">Location</p>
-              <p className="mt-2 font-semibold">
-                {siteConfig.location.city} — {siteConfig.location.line1}
+              <p className="eyebrow flex items-center gap-2 text-brass-dark">
+                <MapPin className="size-3.5" aria-hidden="true" /> Find us
               </p>
-              <p className="text-sm text-white/50">
-                Office address placeholder · {siteConfig.location.city}, {siteConfig.location.country}
+              <p className="mt-3 font-semibold">
+                {siteConfig.location.area}, {siteConfig.location.line1}
+              </p>
+              <p className="text-sm text-graphite">
+                {siteConfig.location.city}, {siteConfig.location.country}
               </p>
             </div>
-            <span className="shrink-0 rounded-full border border-white/15 px-3 py-1.5 text-[0.68rem] tracking-wide text-white/50 uppercase">
-              Map embed coming soon
-            </span>
+            <a href={siteConfig.mapLinkUrl} target="_blank" rel="noopener noreferrer" className="btn-dark shrink-0 px-5 py-3 text-xs">
+              <MapPin className="size-3.5" aria-hidden="true" /> Open in Google Maps
+            </a>
+          </div>
+          <div className="relative min-h-[360px] flex-1 border-t border-bone-line bg-bone">
+            <iframe
+              src={siteConfig.mapEmbedUrl}
+              title={`${siteConfig.name} - ${siteConfig.location.line1}, ${siteConfig.location.area}`}
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              allowFullScreen
+              className="absolute inset-0 h-full w-full border-0"
+            />
           </div>
         </div>
       </section>

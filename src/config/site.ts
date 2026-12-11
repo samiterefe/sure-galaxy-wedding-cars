@@ -14,9 +14,9 @@ export interface BusinessHours {
 
 export interface SiteConfig {
   name: string;
-  /** Short form used in running text ("Why Galaxy"). */
+  /** Short form used in running text ("Message Sure.Galaxy"). */
   shortName: string;
-  /** Large wordmark in the logo, e.g. "GALAXY". */
+  /** Large wordmark in the logo, e.g. "SURE.GALAXY". */
   wordmark: string;
   /** Small tag under the wordmark, e.g. "Wedding Cars". */
   wordmarkTag: string;
@@ -27,19 +27,27 @@ export interface SiteConfig {
   whatsappNumber: string;
   /** E.164 format used for tel: links. */
   phoneE164: string;
-  /** Local format shown as the main number. */
+  /** International format shown as the main number. */
   phoneDisplay: string;
-  /** International format shown alongside the local number. */
-  phoneInternational: string;
+  /** Local format shown alongside the main number. */
+  phoneLocal: string;
   /** Optional — leave undefined to hide email everywhere. */
   email?: string;
   tiktok: { handle: string; url: string };
   location: {
-    /** TO CONFIRM — exact office address / map pin. */
+    /** Building / office name. */
     line1: string;
+    /** Neighbourhood / area. */
+    area: string;
     city: string;
     country: string;
+    /** Full one-line address. */
+    full: string;
   };
+  /** Google Maps <iframe> embed URL for the contact page. */
+  mapEmbedUrl: string;
+  /** Google Maps link that opens the location / directions. */
+  mapLinkUrl: string;
   /** TO CONFIRM — placeholder office hours. */
   hours: BusinessHours[];
   /** Show the dismissible preview bar at the top of every page. */
@@ -48,9 +56,9 @@ export interface SiteConfig {
 }
 
 export const siteConfig: SiteConfig = {
-  name: "Galaxy Wedding Cars",
-  shortName: "Galaxy",
-  wordmark: "GALAXY",
+  name: "Sure.Galaxy Wedding Cars",
+  shortName: "Sure.Galaxy",
+  wordmark: "SURE.GALAXY",
   wordmarkTag: "Wedding Cars",
   tagline: "Luxury Convoys & Executive Rentals in Addis Ababa",
   description:
@@ -58,15 +66,20 @@ export const siteConfig: SiteConfig = {
   currency: "ETB",
   whatsappNumber: "251912623155",
   phoneE164: "+251912623155",
-  phoneDisplay: "0912 623 155",
-  phoneInternational: "+251 91 262 3155",
+  phoneDisplay: "+251 912 623 155",
+  phoneLocal: "0912 623 155",
   email: undefined,
   tiktok: { handle: "@sure.galaxy", url: "https://www.tiktok.com/@sure.galaxy" },
   location: {
-    line1: "Exact Office Pin To Be Added",
+    line1: "Awlo Business Center",
+    area: "Bole Medhaniyalem",
     city: "Addis Ababa",
     country: "Ethiopia",
+    full: "Bole Medhaniyalem, Awlo Business Center, Addis Ababa, Ethiopia",
   },
+  mapEmbedUrl:
+    "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d5808.491902157539!2d38.788353199999996!3d8.9957224!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x164b8502b9fde827%3A0xa2de1724cdb233da!2sAwlo%20Business%20center!5e1!3m2!1sen!2set!4v1796995743635!5m2!1sen!2set",
+  mapLinkUrl: "https://maps.app.goo.gl/5KjLzf9xVnpsU9Gv9",
   hours: [
     { day: "Monday", hours: "8:00 – 20:00" },
     { day: "Tuesday", hours: "8:00 – 20:00" },
@@ -78,7 +91,7 @@ export const siteConfig: SiteConfig = {
   ],
   showDemoNotice: true,
   demoNotice:
-    "Website Preview Concept for Galaxy Wedding Cars — Sample fleet pricing & availability shown for demonstration.",
+    "Website Preview for Sure.Galaxy Wedding Cars — Sample fleet pricing & availability shown for demonstration.",
 };
 
 export const navLinks: ReadonlyArray<{ href: string; label: string }> = [

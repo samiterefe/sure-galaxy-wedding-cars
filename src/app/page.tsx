@@ -7,6 +7,7 @@ import {
   Clock3,
   KeyRound,
   ListFilter,
+  MapPin,
   Phone,
   ReceiptText,
   Sparkles,
@@ -39,7 +40,7 @@ const pillars = [
   {
     icon: Clock3,
     title: "Direct WhatsApp booking",
-    body: "No call centres or booking portals. Message Galaxy directly and plan your cars with a real person.",
+    body: "No call centres or booking portals. Message Sure.Galaxy directly and plan your cars with a real person.",
   },
 ] as const;
 
@@ -57,7 +58,7 @@ const steps = [
   {
     icon: WhatsAppIcon,
     title: "Confirm directly on WhatsApp",
-    body: "One tap sends a pre-filled message with your car, dates and estimate to Galaxy, who confirms the details with you.",
+    body: "One tap sends a pre-filled message with your car, dates and estimate to Sure.Galaxy, who confirms the details with you.",
   },
 ] as const;
 
@@ -88,11 +89,12 @@ export default function HomePage() {
           <div className="max-w-3xl">
             <p className="inline-flex animate-fade-up items-center gap-2.5 rounded-full border border-brass/40 bg-ink/40 px-4 py-2 text-[0.68rem] font-semibold tracking-[0.24em] text-brass uppercase backdrop-blur">
               <span className="size-1.5 rounded-full bg-brass" />
-              {siteConfig.name} • {siteConfig.location.city}
+              {siteConfig.name} • {siteConfig.location.area}
             </p>
             <h1 className="mt-7 animate-fade-up [animation-delay:80ms]">
-              <span className="display block text-[4.2rem] tracking-[0.04em] text-brass-light sm:text-8xl lg:text-[9rem]">
-                Galaxy
+              <span className="display block text-[3.7rem] tracking-[0.02em] whitespace-nowrap text-brass-light sm:text-8xl lg:text-[8.5rem]">
+                <em className="text-brass">Sure</em>
+                <span className="text-brass">.</span>Galaxy
               </span>
               <span className="display mt-1 block text-[2.6rem] text-paper sm:text-6xl lg:text-[4.5rem]">
                 Wedding <em>Cars</em>
@@ -119,6 +121,21 @@ export default function HomePage() {
                 <WhatsAppIcon className="size-4" /> WhatsApp {siteConfig.phoneDisplay}
               </a>
             </div>
+            <div className="mt-7 flex animate-fade-up flex-col gap-2.5 text-sm text-white/60 [animation-delay:280ms] sm:flex-row sm:flex-wrap sm:gap-x-6">
+              <a
+                href={siteConfig.mapLinkUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 transition hover:text-brass"
+              >
+                <MapPin className="size-4 text-brass" aria-hidden="true" />
+                {siteConfig.location.area}, {siteConfig.location.line1}
+              </a>
+              <a href={telLink()} className="flex items-center gap-2 transition hover:text-brass">
+                <Phone className="size-4 text-brass" aria-hidden="true" />
+                {siteConfig.phoneDisplay}
+              </a>
+            </div>
           </div>
 
           <div className="mt-14 grid animate-fade-up items-end gap-8 [animation-delay:320ms] lg:grid-cols-[1fr_minmax(0,600px)]">
@@ -140,7 +157,7 @@ export default function HomePage() {
         <div className="container-x">
           <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
             <SectionHeading
-              eyebrow="The Galaxy fleet"
+              eyebrow="The Sure.Galaxy fleet"
               title={
                 <>
                   Chosen for the <em>moments</em> that count.
@@ -247,7 +264,7 @@ export default function HomePage() {
                 </h2>
                 <p className="mt-6 max-w-lg text-base leading-relaxed text-ink/75">
                   Matched white or black Mercedes convoys with a bridal limousine, plus corporate, airport and long-term
-                  rentals — all quoted individually. Tell Galaxy your date and we&rsquo;ll put together the cars and a price.
+                  rentals — all quoted individually. Tell Sure.Galaxy your date and we&rsquo;ll put together the cars and a price.
                 </p>
                 <div className="mt-9 flex flex-wrap gap-3">
                   <a

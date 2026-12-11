@@ -1,14 +1,15 @@
-# Galaxy Wedding Cars — website preview
+# Sure.Galaxy Wedding Cars — website preview
 
-Website preview concept for **Galaxy Wedding Cars** (Addis Ababa, Ethiopia): luxury wedding convoys,
+Website preview concept for **Sure.Galaxy Wedding Cars** (Addis Ababa, Ethiopia): luxury wedding convoys,
 bridal limousines and executive Mercedes & SUV rentals with direct WhatsApp booking.
 
 | | |
 |---|---|
-| Phone | 0912 623 155 · +251 91 262 3155 (`tel:+251912623155`) |
+| Phone | +251 912 623 155 · 0912 623 155 (`tel:+251912623155`) |
 | WhatsApp | `https://wa.me/251912623155` |
 | TikTok | [@sure.galaxy](https://www.tiktok.com/@sure.galaxy) |
-| Location | Addis Ababa, Ethiopia — exact office pin to be added |
+| Location | Bole Medhaniyalem, Awlo Business Center, Addis Ababa, Ethiopia |
+| Google Maps | [maps.app.goo.gl/5KjLzf9xVnpsU9Gv9](https://maps.app.goo.gl/5KjLzf9xVnpsU9Gv9) (embedded live on `/contact`) |
 
 Fleet rates and availability are sample figures for demonstration; the top banner says so and can be
 turned off in `src/config/site.ts`.
@@ -54,12 +55,12 @@ is replaced, the `/credits` page and footer link can be removed.
 
 | What | Where |
 | --- | --- |
-| Brand name & wordmark, phone, WhatsApp, TikTok, optional email, address, hours, currency, preview banner text & on/off | `src/config/site.ts` |
+| Brand name & wordmark, phone, WhatsApp, TikTok, optional email, address, map, hours, currency, preview banner text & on/off | `src/config/site.ts` |
 | Vehicles, rates, availability, specs, amenities, gallery images | `src/data/vehicles.ts` |
 | Colours & fonts | `src/app/globals.css` (`@theme`) and `src/app/layout.tsx` |
-| Map | `src/app/contact/page.tsx` — replace the placeholder block with a Google Maps `<iframe>` |
+| Map embed & directions link | `mapEmbedUrl` / `mapLinkUrl` in `src/config/site.ts` |
 
-Still to confirm with the client: exact office address / map pin, office hours, an email address
+Still to confirm with the client: office hours, an email address
 (optional — email is hidden while `email` is unset), and real daily rates.
 
 Set `showDemoNotice: false` in `site.ts` to remove the preview banner at launch.

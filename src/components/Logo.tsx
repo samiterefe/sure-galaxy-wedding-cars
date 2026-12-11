@@ -10,7 +10,7 @@ export function Logo({ className }: { className?: string }) {
         <span aria-hidden="true" className="absolute -top-0.5 -right-0.5 size-1.5 rounded-full bg-brass-light" />
       </span>
       <span className="leading-none">
-        <span className="block font-display text-[1.45rem] tracking-[0.14em] text-paper">{siteConfig.wordmark}</span>
+        <span className="block font-display text-[1.25rem] tracking-[0.1em] whitespace-nowrap text-paper sm:text-[1.45rem] sm:tracking-[0.12em]">{siteConfig.wordmark}</span>
         <span className="mt-1 block text-[0.56rem] font-semibold tracking-[0.34em] text-brass/80 uppercase">
           {siteConfig.wordmarkTag}
         </span>

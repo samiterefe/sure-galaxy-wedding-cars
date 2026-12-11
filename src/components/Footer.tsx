@@ -67,7 +67,7 @@ export function Footer() {
                   <Phone className="mt-0.5 size-4 shrink-0 text-brass" aria-hidden="true" />
                   <span>
                     {siteConfig.phoneDisplay}
-                    <span className="block text-xs text-white/40">{siteConfig.phoneInternational}</span>
+                    <span className="block text-xs text-white/40">{siteConfig.phoneLocal}</span>
                   </span>
                 </a>
               </li>
@@ -98,12 +98,21 @@ export function Footer() {
                   </a>
                 </li>
               )}
-              <li className="flex items-start gap-3">
-                <MapPin className="mt-0.5 size-4 shrink-0 text-brass" aria-hidden="true" />
-                <span>
-                  {siteConfig.location.city}, {siteConfig.location.country}
-                  <span className="block text-xs text-white/40">{siteConfig.location.line1}</span>
-                </span>
+              <li>
+                <a
+                  href={siteConfig.mapLinkUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-start gap-3 transition hover:text-brass"
+                >
+                  <MapPin className="mt-0.5 size-4 shrink-0 text-brass" aria-hidden="true" />
+                  <span>
+                    {siteConfig.location.area}, {siteConfig.location.line1}
+                    <span className="block text-xs text-white/40">
+                      {siteConfig.location.city}, {siteConfig.location.country}
+                    </span>
+                  </span>
+                </a>
               </li>
             </ul>
           </div>
@@ -111,7 +120,7 @@ export function Footer() {
 
         <p
           aria-hidden="true"
-          className="display pointer-events-none mt-20 text-[18vw] leading-[0.8] tracking-[0.08em] text-white/[0.04] select-none lg:text-[13rem]"
+          className="display pointer-events-none mt-20 text-[13vw] leading-[0.8] tracking-[0.04em] whitespace-nowrap text-white/[0.04] select-none lg:text-[9.5rem]"
         >
           {siteConfig.wordmark}
         </p>
