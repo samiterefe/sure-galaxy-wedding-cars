@@ -79,7 +79,7 @@ export const siteConfig: SiteConfig = {
   phoneDisplay: "+251 912 623 155",
   phoneLocal: "0912 623 155",
   email: undefined,
-  tiktok: { handle: "@sure.galaxy", url: "https://www.tiktok.com/@sure.galaxy" },
+  tiktok: { handle: "@sure.galaxy1", url: "https://www.tiktok.com/@sure.galaxy1" },
   telegramUsername: TELEGRAM_USERNAME, // PLACEHOLDER — confirm with client
   telegramUrl: `https://t.me/${TELEGRAM_USERNAME}`,
   location: {
