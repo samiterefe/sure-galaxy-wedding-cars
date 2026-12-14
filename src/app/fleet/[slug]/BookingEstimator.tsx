@@ -6,16 +6,15 @@ import type { Vehicle } from "@/data/vehicles";
 import { siteConfig } from "@/config/site";
 import {
   addDays,
+  buildTelegramInquiryUrl,
   cn,
   daysBetween,
   formatDisplayDate,
-  formatNumber,
-  formatPrice,
   telLink,
   toISODate,
   whatsappLink,
 } from "@/lib/utils";
-import { WhatsAppIcon } from "@/components/Icons";
+import { TelegramIcon, WhatsAppIcon } from "@/components/Icons";
 
 type VehicleChoice = 1 | 2 | 3 | 4 | "5+";
 const VEHICLE_CHOICES: ReadonlyArray<VehicleChoice> = [1, 2, 3, 4, "5+"];
@@ -57,41 +56,26 @@ export function BookingEstimator({ vehicle }: { vehicle: Vehicle }) {
   }, [start, end, today, days]);
 
   const valid = error === null;
-  const total = valid ? vehicle.pricePerDay * days * vehicleCount : 0;
   const booked = !vehicle.available;
 
   const message = useMemo(() => {
-    const lines = [
-      `Hello ${siteConfig.name}! I'd like to inquire about a rental:`,
-      "",
-      `Vehicle: ${vehicle.name} (${vehicle.category}, ${vehicle.transmission})`,
-      `Dates: ${formatDisplayDate(start)} → ${formatDisplayDate(end)}`,
-      `Duration: ${plural(days, "day")}`,
-      `Number of cars: ${choice === "5+" ? `${vehicleCount} (5+ group)` : vehicleCount}`,
-      `Estimated total: ${formatNumber(vehicle.pricePerDay)} × ${plural(days, "day")} × ${plural(vehicleCount, "car")} = ${formatPrice(total)}`,
-    ];
-    if (booked) lines.push("", "I see it's listed as currently booked — please share the next available dates or a similar option.");
-    lines.push("", "Could you confirm availability? Thank you.");
-    return lines.join("\n");
-  }, [vehicle, start, end, days, choice, vehicleCount, total, booked]);
+    let text =
+      `Hello ${siteConfig.name}, I would like to request the price and availability for ${vehicle.name} ` +
+      `(${plural(vehicleCount, "car")}) from ${formatDisplayDate(start)} to ${formatDisplayDate(end)} (${plural(days, "day")}).`;
+    if (booked) text += " I see it's listed as currently booked — please share the next available dates or a similar option.";
+    return text;
+  }, [vehicle, start, end, days, vehicleCount, booked]);
 
   const dateInput =
     "scheme-dark w-full rounded-xl border border-ink-line bg-ink-2 px-4 py-3 text-sm font-medium text-paper transition focus:border-brass focus:outline-none [&::-webkit-calendar-picker-indicator]:opacity-60";
 
   return (
     <div className="overflow-hidden rounded-3xl bg-ink text-paper shadow-[0_40px_80px_-40px_rgba(11,11,12,0.6)]">
-      {/* Rate header */}
-      <div className="flex items-end justify-between gap-4 border-b border-white/10 p-6 sm:p-7">
-        <div>
-          <p className="eyebrow text-white/40">Daily rate</p>
-          <p className="mt-2">
-            <span className="display text-5xl tabular-nums">{formatNumber(vehicle.pricePerDay)}</span>
-            <span className="ml-2 text-sm text-white/50">{siteConfig.currency} / day</span>
-          </p>
-        </div>
-        <span className="rounded-full border border-white/15 px-2.5 py-1 text-[0.65rem] tracking-wide text-white/50 uppercase">
-          Demo rate
-        </span>
+      {/* Pricing header */}
+      <div className="border-b border-white/10 p-6 sm:p-7">
+        <p className="eyebrow text-white/40">Pricing</p>
+        <p className="display mt-2 text-4xl sm:text-5xl">Contact for Price</p>
+        <p className="mt-2 text-sm text-white/50">Custom wedding &amp; daily rates — quoted directly by the owner.</p>
       </div>
 
       <div className="space-y-6 p-6 sm:p-7">
@@ -190,28 +174,22 @@ export function BookingEstimator({ vehicle }: { vehicle: Vehicle }) {
             <>
               <dl className="space-y-2.5 text-sm">
                 <div className="flex justify-between gap-4 text-white/60">
-                  <dt>Daily rate</dt>
-                  <dd className="tabular-nums">{formatPrice(vehicle.pricePerDay)}</dd>
+                  <dt>Dates</dt>
+                  <dd className="text-right">
+                    {formatDisplayDate(start)} → {formatDisplayDate(end)}
+                  </dd>
                 </div>
                 <div className="flex justify-between gap-4 text-white/60">
-                  <dt>× Days</dt>
-                  <dd className="tabular-nums">{days}</dd>
+                  <dt>Duration</dt>
+                  <dd className="tabular-nums">{plural(days, "day")}</dd>
                 </div>
                 <div className="flex justify-between gap-4 text-white/60">
-                  <dt>× Vehicles</dt>
-                  <dd className="tabular-nums">{vehicleCount}</dd>
+                  <dt>Vehicles</dt>
+                  <dd className="tabular-nums">{plural(vehicleCount, "car")}</dd>
                 </div>
               </dl>
-              <div className="mt-4 flex items-end justify-between gap-4 border-t border-dashed border-white/15 pt-4">
-                <span className="text-sm text-white/80">Estimated total</span>
-                <span className="text-right">
-                  <span className="display block text-4xl text-brass-light tabular-nums">{formatNumber(total)}</span>
-                  <span className="text-xs text-white/45">{siteConfig.currency}</span>
-                </span>
-              </div>
-              <p className="mt-3 text-[0.7rem] leading-relaxed text-white/35">
-                {formatDisplayDate(start)} → {formatDisplayDate(end)}. Estimate only — final price, deposit and fuel terms
-                are confirmed with you directly.
+              <p className="mt-4 border-t border-dashed border-white/15 pt-4 text-[0.7rem] leading-relaxed text-white/35">
+                Send your request and the owner will reply with a custom quote, deposit and terms.
                 {days >= 7 && " Renting for a week or more? Ask about long-term rates."}
               </p>
             </>
@@ -227,22 +205,37 @@ export function BookingEstimator({ vehicle }: { vehicle: Vehicle }) {
         <div className="space-y-3">
           {valid ? (
             <a href={whatsappLink(message)} target="_blank" rel="noopener noreferrer" className="btn-brass w-full py-4">
-              <WhatsAppIcon className="size-4" /> {booked ? "Ask About Availability on WhatsApp" : "Inquire on WhatsApp"}
+              <WhatsAppIcon className="size-4" /> {booked ? "Ask About Availability on WhatsApp" : "Request Price on WhatsApp"}
             </a>
           ) : (
             <button type="button" disabled className="btn-brass w-full py-4">
-              <WhatsAppIcon className="size-4" /> Inquire on WhatsApp
+              <WhatsAppIcon className="size-4" /> {booked ? "Ask About Availability on WhatsApp" : "Request Price on WhatsApp"}
             </button>
           )}
           <a href={telLink()} className="btn-ghost-light w-full">
-            <Phone className="size-4" aria-hidden="true" /> Call Directly · {siteConfig.phoneDisplay}
+            <Phone className="size-4" aria-hidden="true" /> Call for Price ({siteConfig.phoneDisplay})
           </a>
+          {valid ? (
+            <a
+              href={buildTelegramInquiryUrl(message)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn w-full bg-white/10 text-paper hover:bg-white/15"
+            >
+              <TelegramIcon className="size-4 text-[#2AABEE]" />{" "}
+              {booked ? "Ask About Availability on Telegram" : "Inquire on Telegram"}
+            </a>
+          ) : (
+            <button type="button" disabled className="btn w-full bg-white/10 text-paper">
+              <TelegramIcon className="size-4 text-[#2AABEE]" /> Inquire on Telegram
+            </button>
+          )}
         </div>
 
         {valid && (
           <details className="group rounded-xl border border-white/10 text-xs">
             <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-white/50 transition hover:text-white/80 [&::-webkit-details-marker]:hidden">
-              Preview the WhatsApp message
+              Preview your message
               <ChevronDown className="size-3.5 transition group-open:rotate-180" aria-hidden="true" />
             </summary>
             <pre className="border-t border-white/10 px-4 py-3 font-sans leading-relaxed whitespace-pre-wrap text-white/60">

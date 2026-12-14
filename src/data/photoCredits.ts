@@ -15,14 +15,6 @@ export interface PhotoCredit {
 
 export const photoCredits: PhotoCredit[] = [
   {
-    file: "/images/mercedes-230.jpg",
-    title: "1990-1993 Mercedes-Benz 230 E (W124) sedan 01.jpg",
-    author: "OSX",
-    license: "Public domain",
-    source: "https://commons.wikimedia.org/wiki/File:1990-1993_Mercedes-Benz_230_E_(W124)_sedan_01.jpg",
-    changes: "resized",
-  },
-  {
     file: "/images/mercedes-smiling.jpg",
     title: "Mercedes-Benz W210 E 320 black (1).jpg",
     author: "Damian B Oh",
@@ -44,54 +36,6 @@ export const photoCredits: PhotoCredit[] = [
     author: "Damian B Oh",
     license: "CC BY-SA 4.0",
     source: "https://commons.wikimedia.org/wiki/File:Mercedes-Benz_W210_FL_E_320_CORE_Black_(1).jpg",
-    changes: "resized",
-  },
-  {
-    file: "/images/mercedes-kompressor.jpg",
-    title: "Mercedes E-Klasse 20090301 front.jpg",
-    author: "M 93",
-    license: "Public domain",
-    source: "https://commons.wikimedia.org/wiki/File:Mercedes_E-Klasse_20090301_front.jpg",
-    changes: "resized",
-  },
-  {
-    file: "/images/mercedes-kompressor-2.jpg",
-    title: "Mercedes-Benz W211 E 55 AMG V8 Kompressor Obsidian Black 01.jpg",
-    author: "Ethan Llamas",
-    license: "CC BY-SA 4.0",
-    source: "https://commons.wikimedia.org/wiki/File:Mercedes-Benz_W211_E_55_AMG_V8_Kompressor_Obsidian_Black_01.jpg",
-    changes: "resized",
-  },
-  {
-    file: "/images/mercedes-kompressor-3.jpg",
-    title: "Mercedes-Benz E-Class W211 facelift Sanming 01 2022-11-18.jpg",
-    author: "Randall Ferry",
-    license: "CC BY-SA 4.0",
-    source: "https://commons.wikimedia.org/wiki/File:Mercedes-Benz_E-Class_W211_facelift_Sanming_01_2022-11-18.jpg",
-    changes: "resized",
-  },
-  {
-    file: "/images/stretch-limousine.jpg",
-    title: "Chrysler 300 Limousine LD Bright White (4).jpg",
-    author: "Damian B Oh",
-    license: "CC BY-SA 4.0",
-    source: "https://commons.wikimedia.org/wiki/File:Chrysler_300_Limousine_LD_Bright_White_(4).jpg",
-    changes: "cropped, resized",
-  },
-  {
-    file: "/images/stretch-limousine-2.jpg",
-    title: "Lincoln Town Car stretch limousine 09.jpg",
-    author: "Pujanak",
-    license: "Public domain",
-    source: "https://commons.wikimedia.org/wiki/File:Lincoln_Town_Car_stretch_limousine_09.jpg",
-    changes: "resized",
-  },
-  {
-    file: "/images/stretch-limousine-3.jpg",
-    title: "Weddings stretch limousine in Brisbane.JPG",
-    author: "Kgbo",
-    license: "CC BY-SA 4.0",
-    source: "https://commons.wikimedia.org/wiki/File:Weddings_stretch_limousine_in_Brisbane.JPG",
     changes: "resized",
   },
   {
@@ -181,13 +125,5 @@ export const photoCredits: PhotoCredit[] = [
     license: "CC BY-SA 4.0",
     source: "https://commons.wikimedia.org/wiki/File:Toyota_Vitz,_white.jpg",
     changes: "resized",
-  },
-  {
-    file: "/images/hero-mercedes.jpg",
-    title: "Mercedes-Benz S-Class V221 facelift Sanming 01 2024-09-13.jpg",
-    author: "Randall Ferry",
-    license: "CC BY-SA 4.0",
-    source: "https://commons.wikimedia.org/wiki/File:Mercedes-Benz_S-Class_V221_facelift_Sanming_01_2024-09-13.jpg",
-    changes: "mirrored, resized",
   },
 ];

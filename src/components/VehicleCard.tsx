@@ -4,8 +4,7 @@ import type { Vehicle } from "@/data/vehicles";
 import { SafeImage } from "@/components/SafeImage";
 import { StatusBadge } from "@/components/StatusBadge";
 import { VehicleSpecs } from "@/components/VehicleSpecs";
-import { cn, formatNumber } from "@/lib/utils";
-import { siteConfig } from "@/config/site";
+import { cn } from "@/lib/utils";
 
 interface VehicleCardProps {
   vehicle: Vehicle;
@@ -50,7 +49,8 @@ export function VehicleCard({ vehicle, size = "default", priority = false }: Veh
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="eyebrow text-stone">
-              {vehicle.make} · {vehicle.year}
+              {vehicle.make}
+              {vehicle.year ? ` · ${vehicle.year}` : ""}
             </p>
             <h3 className={cn("display mt-2 text-ink", size === "large" ? "text-3xl sm:text-4xl" : "text-[1.75rem]")}>{vehicle.name}</h3>
           </div>
@@ -62,11 +62,10 @@ export function VehicleCard({ vehicle, size = "default", priority = false }: Veh
         <VehicleSpecs vehicle={vehicle} className="mt-5 border-t border-bone pt-5" />
 
         <div className="mt-auto flex items-end justify-between gap-3 pt-6">
-          <p>
-            <span className="text-2xl font-semibold tracking-tight text-ink">{formatNumber(vehicle.pricePerDay)}</span>
-            <span className="ml-1.5 text-xs font-medium text-stone">{siteConfig.currency} / day</span>
+          <p className="flex flex-col">
+            <span className="text-lg font-semibold tracking-tight text-ink">Contact for Price</span>
+            <span className="mt-0.5 text-[0.68rem] tracking-wide text-stone uppercase">Custom Wedding &amp; Daily Rates</span>
           </p>
-          <span className="text-[0.68rem] tracking-wide text-stone uppercase">Demo rate</span>
         </div>
       </div>
     </Link>

@@ -14,7 +14,7 @@ import {
 } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { CATEGORIES, IMAGES, getFeaturedVehicles, vehicles } from "@/data/vehicles";
-import { formatNumber, telLink, whatsappLink } from "@/lib/utils";
+import { telLink, whatsappLink } from "@/lib/utils";
 import { SafeImage } from "@/components/SafeImage";
 import { QuickFinder } from "@/components/QuickFinder";
 import { VehicleCard } from "@/components/VehicleCard";
@@ -29,8 +29,8 @@ const pillars = [
   },
   {
     icon: ReceiptText,
-    title: "Transparent daily pricing",
-    body: "One clear daily rate per car in ETB. Estimate your whole convoy on any car page before you message us.",
+    title: "Custom quotes, direct from the owner",
+    body: "Every wedding and rental is different. Send your dates and number of cars and get a personal quote.",
   },
   {
     icon: KeyRound,
@@ -52,25 +52,24 @@ const steps = [
   },
   {
     icon: CalendarRange,
-    title: "Pick dates & estimate cost",
-    body: "Choose your dates and number of vehicles — the total updates live, rate × days × cars.",
+    title: "Pick dates & number of cars",
+    body: "Choose your dates and how many vehicles you need for the convoy or rental.",
   },
   {
     icon: WhatsAppIcon,
     title: "Confirm directly on WhatsApp",
-    body: "One tap sends a pre-filled message with your car, dates and estimate to Sure.Galaxy, who confirms the details with you.",
+    body: "One tap sends a pre-filled message with your car and dates to Sure.Galaxy, who replies with a price and confirms the details.",
   },
 ] as const;
 
 export default function HomePage() {
   const featured = getFeaturedVehicles();
-  const lowestRate = Math.min(...vehicles.map((v) => v.pricePerDay));
   const availableCount = vehicles.filter((v) => v.available).length;
 
   const facts = [
     { value: String(vehicles.length), label: "Vehicles in fleet" },
     { value: String(CATEGORIES.length), label: "Categories" },
-    { value: formatNumber(lowestRate), label: `${siteConfig.currency} / day, from` },
+    { value: "1–5+", label: "Cars per booking" },
     { value: String(availableCount), label: "Available now" },
   ];
 
@@ -106,7 +105,7 @@ export default function HomePage() {
             </h1>
             <p className="mt-7 max-w-xl animate-fade-up text-base leading-relaxed text-white/65 [animation-delay:160ms] sm:text-lg">
               Luxury wedding convoys, bridal limousines and executive Mercedes &amp; SUV rentals across{" "}
-              {siteConfig.location.city} — clear daily rates in {siteConfig.currency} and direct booking on WhatsApp.
+              {siteConfig.location.city} — custom quotes and direct booking on WhatsApp.
             </p>
             <div className="mt-9 flex animate-fade-up flex-wrap gap-3 [animation-delay:240ms]">
               <Link href="/fleet/" className="btn-brass">

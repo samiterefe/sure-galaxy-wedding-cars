@@ -34,6 +34,10 @@ export interface SiteConfig {
   /** Optional — leave undefined to hide email everywhere. */
   email?: string;
   tiktok: { handle: string; url: string };
+  /** Telegram username without "@" — used for t.me links. */
+  telegramUsername: string;
+  /** https://t.me/<telegramUsername> */
+  telegramUrl: string;
   location: {
     /** Building / office name. */
     line1: string;
@@ -55,6 +59,12 @@ export interface SiteConfig {
   demoNotice: string;
 }
 
+/**
+ * PLACEHOLDER until confirmed with the client: t.me/suregalaxy exists
+ * (display name "Suraphel G/tsadik") but ownership is not yet confirmed.
+ */
+const TELEGRAM_USERNAME = "suregalaxy";
+
 export const siteConfig: SiteConfig = {
   name: "Sure.Galaxy Wedding Cars",
   shortName: "Sure.Galaxy",
@@ -62,7 +72,7 @@ export const siteConfig: SiteConfig = {
   wordmarkTag: "Wedding Cars",
   tagline: "Luxury Convoys & Executive Rentals in Addis Ababa",
   description:
-    "Luxury wedding convoys, bridal limousines and executive Mercedes & SUV rentals across Addis Ababa — clear daily rates in ETB and direct booking on WhatsApp.",
+    "Luxury wedding convoys, bridal limousines and executive Mercedes & SUV rentals across Addis Ababa — custom quotes and direct booking on WhatsApp.",
   currency: "ETB",
   whatsappNumber: "251912623155",
   phoneE164: "+251912623155",
@@ -70,6 +80,8 @@ export const siteConfig: SiteConfig = {
   phoneLocal: "0912 623 155",
   email: undefined,
   tiktok: { handle: "@sure.galaxy", url: "https://www.tiktok.com/@sure.galaxy" },
+  telegramUsername: TELEGRAM_USERNAME, // PLACEHOLDER — confirm with client
+  telegramUrl: `https://t.me/${TELEGRAM_USERNAME}`,
   location: {
     line1: "Awlo Business Center",
     area: "Bole Medhaniyalem",
@@ -91,7 +103,7 @@ export const siteConfig: SiteConfig = {
   ],
   showDemoNotice: true,
   demoNotice:
-    "Website Preview for Sure.Galaxy Wedding Cars — Sample fleet pricing & availability shown for demonstration.",
+    "Official Fleet Showcase — Sure.Galaxy Wedding Cars • Contact +251 912 623 155 for Custom Wedding & Rental Quotes",
 };
 
 export const navLinks: ReadonlyArray<{ href: string; label: string }> = [

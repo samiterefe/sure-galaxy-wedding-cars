@@ -17,12 +17,12 @@ import { cn } from "@/lib/utils";
 
 type CategoryFilter = VehicleCategory | "All";
 type TransmissionFilter = Transmission | "All";
-type SortOption = "featured" | "price-asc" | "price-desc";
+type SortOption = "featured" | "name-asc" | "category";
 
 const SORT_OPTIONS: ReadonlyArray<{ value: SortOption; label: string }> = [
   { value: "featured", label: "Featured" },
-  { value: "price-asc", label: "Price: Low to High" },
-  { value: "price-desc", label: "Price: High to Low" },
+  { value: "name-asc", label: "Name: A–Z" },
+  { value: "category", label: "Category" },
 ];
 
 function isSortOption(value: string): value is SortOption {
@@ -94,8 +94,9 @@ export function FleetCatalog({ initial = DEFAULT_FILTERS }: { initial?: FleetFil
         (!filters.availableOnly || v.available),
     );
     return [...list].sort((a, b) => {
-      if (filters.sort === "price-asc") return a.pricePerDay - b.pricePerDay;
-      if (filters.sort === "price-desc") return b.pricePerDay - a.pricePerDay;
+      if (filters.sort === "name-asc") return a.name.localeCompare(b.name);
+      if (filters.sort === "category")
+        return CATEGORIES.indexOf(a.category) - CATEGORIES.indexOf(b.category) || a.rank - b.rank;
       return a.rank - b.rank;
     });
   }, [filters]);

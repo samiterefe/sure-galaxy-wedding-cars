@@ -3,8 +3,8 @@ import { ArrowUpRight, Clock, Mail, MapPin, Phone } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { ComponentType, SVGProps } from "react";
 import { siteConfig } from "@/config/site";
-import { cn, mailLink, telLink, whatsappLink } from "@/lib/utils";
-import { TikTokIcon, WhatsAppIcon } from "@/components/Icons";
+import { buildTelegramInquiryUrl, cn, mailLink, telLink, whatsappLink } from "@/lib/utils";
+import { TelegramIcon, TikTokIcon, WhatsAppIcon } from "@/components/Icons";
 import { ContactForm } from "./ContactForm";
 
 export const metadata: Metadata = {
@@ -35,6 +35,15 @@ const channels: ContactChannel[] = [
     icon: WhatsAppIcon,
     external: true,
     featured: true,
+  },
+  {
+    label: "Telegram",
+    value: `@${siteConfig.telegramUsername}`,
+    detail: "Message us on Telegram",
+    href: buildTelegramInquiryUrl(`Hello ${siteConfig.name}, I have a question about renting a car.`),
+    cta: "Open Telegram",
+    icon: TelegramIcon,
+    external: true,
   },
   {
     label: "Phone",
@@ -84,7 +93,7 @@ export default function ContactPage() {
 
       {/* Channel cards */}
       <section className="container-x relative z-10 -mt-24 sm:-mt-28">
-        <ul className="grid gap-4 md:grid-cols-3">
+        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {channels.map(({ label, value, detail, href, cta, icon: Icon, external, featured }) => (
             <li key={label}>
               <a

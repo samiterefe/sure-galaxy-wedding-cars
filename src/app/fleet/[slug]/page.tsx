@@ -4,7 +4,6 @@ import type { Metadata } from "next";
 import { Briefcase, CalendarClock, Check, ChevronRight, Cog, Fuel, Tag, Users } from "lucide-react";
 import { getVehicleBySlug, vehicles } from "@/data/vehicles";
 import { siteConfig } from "@/config/site";
-import { formatPrice } from "@/lib/utils";
 import { StatusBadge } from "@/components/StatusBadge";
 import { VehicleCard } from "@/components/VehicleCard";
 import { Gallery } from "./Gallery";
@@ -26,7 +25,7 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   if (!vehicle) return { title: "Vehicle not found" };
   return {
     title: vehicle.name,
-    description: `${vehicle.summary} From ${formatPrice(vehicle.pricePerDay)} per day (demo rate).`,
+    description: `${vehicle.summary} Contact Sure.Galaxy for a custom wedding or daily rental quote.`,
   };
 }
 
@@ -40,7 +39,7 @@ export default async function VehicleDetailPage({ params }: PageProps) {
     { icon: Cog, label: "Transmission", value: vehicle.transmission },
     { icon: Fuel, label: "Fuel type", value: vehicle.fuel },
     { icon: Briefcase, label: "Luggage", value: `${vehicle.luggage} large bags` },
-    { icon: CalendarClock, label: "Model year", value: String(vehicle.year) },
+    ...(vehicle.year ? [{ icon: CalendarClock, label: "Model year", value: String(vehicle.year) }] : []),
     { icon: Tag, label: "Category", value: vehicle.category },
   ];
 
@@ -97,7 +96,7 @@ export default async function VehicleDetailPage({ params }: PageProps) {
               )}
             </div>
             <p className="eyebrow mt-6 text-stone">
-              {vehicle.make} · {vehicle.year} · {vehicle.category}
+              {[vehicle.make, vehicle.year, vehicle.category].filter(Boolean).join(" · ")}
             </p>
             <h1 className="display mt-3 text-5xl sm:text-6xl lg:text-7xl">{vehicle.name}</h1>
           </div>
@@ -148,7 +147,7 @@ export default async function VehicleDetailPage({ params }: PageProps) {
           </div>
 
           {/* Right column — estimator */}
-          <aside id="estimate" className="scroll-mt-24 lg:sticky lg:top-24 lg:self-start" aria-label="Booking and cost estimator">
+          <aside id="estimate" className="scroll-mt-24 lg:sticky lg:top-24 lg:self-start" aria-label="Booking request">
             <BookingEstimator vehicle={vehicle} />
             <p className="mt-4 px-2 text-center text-xs leading-relaxed text-stone">
               No payment is taken online. Your inquiry opens WhatsApp with the details pre-filled — the {siteConfig.shortName} team
@@ -162,11 +161,11 @@ export default async function VehicleDetailPage({ params }: PageProps) {
       <div id="mobile-book-bar" className="fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-ink/95 backdrop-blur-xl lg:hidden">
         <div className="container-x flex items-center justify-between gap-4 py-3">
           <p className="text-paper">
-            <span className="text-lg font-semibold tabular-nums">{formatPrice(vehicle.pricePerDay)}</span>
-            <span className="ml-1 text-xs text-white/50">/ day</span>
+            <span className="block text-base font-semibold">Contact for Price</span>
+            <span className="block text-[0.68rem] text-white/50">Custom Wedding &amp; Daily Rates</span>
           </p>
           <a href="#estimate" className="btn-brass px-5 py-3 text-xs">
-            Estimate &amp; book
+            Request price
           </a>
         </div>
       </div>

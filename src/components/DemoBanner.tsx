@@ -28,7 +28,7 @@ export function DemoBanner() {
         <button
           type="button"
           onClick={dismiss}
-          aria-label="Dismiss preview notice"
+          aria-label="Dismiss notice"
           className="grid size-7 shrink-0 place-items-center rounded-full transition hover:bg-ink/10"
         >
           <X className="size-3.5" aria-hidden="true" />

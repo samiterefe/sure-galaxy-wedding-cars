@@ -18,6 +18,15 @@ export function TikTokIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
+/** Telegram glyph (lucide-react ships no brand icons). */
+export function TelegramIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...props}>
+      <path d="M21.94 4.3a1.2 1.2 0 0 0-1.62-1.06L2.85 10.02c-1.1.44-1.08 1.99.03 2.4l4.37 1.6 1.7 5.33c.27.84 1.33 1.1 1.96.48l2.43-2.38 4.42 3.27c.78.58 1.9.15 2.1-.8l3.08-15.62ZM9.4 13.6l8.43-6.42c.25-.19.56.14.34.37l-6.6 6.97a1.4 1.4 0 0 0-.37.78l-.33 2.36c-.04.28-.43.31-.5.04L9.08 14.6a.9.9 0 0 1 .32-1Z" />
+    </svg>
+  );
+}
+
 /** Stylised side-profile sedan used by the image fallback and decorative spots. */
 export function CarSilhouette(props: SVGProps<SVGSVGElement>) {
   return (

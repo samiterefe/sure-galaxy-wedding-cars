@@ -4,7 +4,7 @@ import { navLinks, siteConfig } from "@/config/site";
 import { CATEGORIES } from "@/data/vehicles";
 import { mailLink, telLink, whatsappLink } from "@/lib/utils";
 import { Logo } from "@/components/Logo";
-import { TikTokIcon, WhatsAppIcon } from "@/components/Icons";
+import { TelegramIcon, TikTokIcon, WhatsAppIcon } from "@/components/Icons";
 
 export function Footer() {
   const year = new Date().getFullYear();
@@ -83,6 +83,16 @@ export function Footer() {
               </li>
               <li>
                 <a
+                  href={siteConfig.telegramUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-3 transition hover:text-brass"
+                >
+                  <TelegramIcon className="size-4 shrink-0 text-brass" /> Telegram @{siteConfig.telegramUsername}
+                </a>
+              </li>
+              <li>
+                <a
                   href={siteConfig.tiktok.url}
                   target="_blank"
                   rel="noopener noreferrer"
@@ -128,9 +138,10 @@ export function Footer() {
         <div className="mt-6 flex flex-col gap-3 border-t border-white/10 pt-6 text-xs text-white/35 sm:flex-row sm:items-center sm:justify-between">
           <p>
             © {year} {siteConfig.name} · {siteConfig.location.city}
+            <span className="mt-1 block text-white/25">Designed &amp; Developed by Samuel Terefe</span>
           </p>
           <p>
-            Website preview — fleet rates and availability are sample figures in {siteConfig.currency}.{" "}
+            Contact us for custom wedding &amp; rental quotes.{" "}
             <Link href="/credits/" className="underline underline-offset-2 transition hover:text-brass">
               Photo credits
             </Link>

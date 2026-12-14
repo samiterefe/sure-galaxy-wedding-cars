@@ -23,6 +23,15 @@ export function whatsappLink(message?: string): string {
   return message ? `${base}?text=${encodeURIComponent(message)}` : base;
 }
 
+/**
+ * Telegram chat link with the same pre-filled message as WhatsApp.
+ * Note: the ?text= prefill on t.me username links depends on the visitor's
+ * Telegram app version; older clients open the chat with an empty input.
+ */
+export function buildTelegramInquiryUrl(message: string): string {
+  return `https://t.me/${siteConfig.telegramUsername}?text=${encodeURIComponent(message)}`;
+}
+
 export const telLink = (): string => `tel:${siteConfig.phoneE164}`;
 /** mailto: link, or null when no email is configured in siteConfig. */
 export function mailLink(subject?: string): string | null {
