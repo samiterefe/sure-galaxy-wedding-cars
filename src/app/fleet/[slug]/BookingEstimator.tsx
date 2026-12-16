@@ -20,6 +20,12 @@ type VehicleChoice = 1 | 2 | 3 | 4 | "5+";
 const VEHICLE_CHOICES: ReadonlyArray<VehicleChoice> = [1, 2, 3, 4, "5+"];
 const MAX_VEHICLES = 20;
 
+type DateMode = "single" | "multi";
+const DATE_MODES: ReadonlyArray<{ value: DateMode; label: string }> = [
+  { value: "single", label: "Single Day" },
+  { value: "multi", label: "Multi-Day" },
+];
+
 function plural(n: number, word: string): string {
   return `${n} ${word}${n === 1 ? "" : "s"}`;
 }
@@ -27,6 +33,8 @@ function plural(n: number, word: string): string {
 export function BookingEstimator({ vehicle }: { vehicle: Vehicle }) {
   // Dates are set after mount so the static HTML never bakes in the build date.
   const [today, setToday] = useState("");
+  const [mode, setMode] = useState<DateMode>("single");
+  /** The event date in single-day mode, the first day in multi-day mode. */
   const [start, setStart] = useState("");
   const [end, setEnd] = useState("");
   const [choice, setChoice] = useState<VehicleChoice>(1);
@@ -35,36 +43,49 @@ export function BookingEstimator({ vehicle }: { vehicle: Vehicle }) {
   useEffect(() => {
     const t = toISODate(new Date());
     setToday(t);
-    setStart(t);
-    setEnd(addDays(t, 1));
+    setStart(addDays(t, 1));
+    setEnd(addDays(t, 2));
   }, []);
+
+  const handleMode = (next: DateMode) => {
+    if (next === mode) return;
+    setMode(next);
+    // Open multi-day on a two-day range; the end date can still be set back to the start date.
+    if (next === "multi" && start && end <= start) setEnd(addDays(start, 1));
+  };
 
   const handleStart = (value: string) => {
     setStart(value);
-    // Keep at least a 1-day rental by pushing the end date forward if needed.
-    if (value && (!end || daysBetween(value, end) < 1)) setEnd(addDays(value, 1));
+    // Never leave the end date before the start date.
+    if (value && end < value) setEnd(value);
   };
 
   const vehicleCount = choice === "5+" ? customCount : choice;
-  const days = start && end ? daysBetween(start, end) : 0;
+  const lastDay = mode === "single" ? start : end;
+  // Calendar days, counted inclusively: 17 Dec to 17 Dec is 1 day, 17 Dec to 18 Dec is 2.
+  const days = start && lastDay ? daysBetween(start, lastDay) + 1 : 0;
+  const sameDay = start === lastDay;
 
   const error = useMemo((): string | null => {
-    if (!start || !end) return "Choose a start and end date.";
-    if (today && start < today) return "Start date can’t be in the past.";
-    if (days < 1) return "End date must be at least 1 day after the start date.";
+    if (!start || !lastDay) return mode === "single" ? "Choose an event date." : "Choose a start and end date.";
+    if (today && start < today) return `${mode === "single" ? "Event" : "Start"} date can’t be in the past.`;
+    if (days < 1) return "End date can’t be before the start date.";
     return null;
-  }, [start, end, today, days]);
+  }, [mode, start, lastDay, today, days]);
 
   const valid = error === null;
   const booked = !vehicle.available;
 
   const message = useMemo(() => {
+    const when = sameDay
+      ? `on ${formatDisplayDate(start)}`
+      : `from ${formatDisplayDate(start)} to ${formatDisplayDate(lastDay)}`;
     let text =
       `Hello ${siteConfig.name}, I would like to request the price and availability for ${vehicle.name} ` +
-      `(${plural(vehicleCount, "car")}) from ${formatDisplayDate(start)} to ${formatDisplayDate(end)} (${plural(days, "day")}).`;
+      `(${plural(vehicleCount, "car")}) ${when} (${plural(days, "day")}).`;
     if (booked) text += " I see it's listed as currently booked — please share the next available dates or a similar option.";
     return text;
-  }, [vehicle, start, end, days, vehicleCount, booked]);
+  }, [vehicle, start, lastDay, sameDay, days, vehicleCount, booked]);
 
   const dateInput =
     "scheme-dark w-full rounded-xl border border-ink-line bg-ink-2 px-4 py-3 text-sm font-medium text-paper transition focus:border-brass focus:outline-none [&::-webkit-calendar-picker-indicator]:opacity-60";
@@ -91,9 +112,27 @@ export function BookingEstimator({ vehicle }: { vehicle: Vehicle }) {
           <legend className="eyebrow mb-3 flex items-center gap-2 text-white/40">
             <CalendarDays className="size-3.5" aria-hidden="true" /> Rental dates
           </legend>
-          <div className="grid grid-cols-2 gap-3">
+          <div className="mb-3 grid grid-cols-2 gap-2">
+            {DATE_MODES.map(({ value, label }) => (
+              <button
+                key={value}
+                type="button"
+                onClick={() => handleMode(value)}
+                aria-pressed={mode === value}
+                className={cn(
+                  "rounded-xl border py-2.5 text-sm font-semibold transition",
+                  mode === value
+                    ? "border-brass bg-brass text-ink"
+                    : "border-ink-line bg-ink-2 text-white/70 hover:border-white/30 hover:text-paper",
+                )}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+          <div className={cn("grid gap-3", mode === "multi" && "grid-cols-2")}>
             <label className="block">
-              <span className="mb-1.5 block text-xs text-white/50">Start date</span>
+              <span className="mb-1.5 block text-xs text-white/50">{mode === "single" ? "Event Date" : "Start Date"}</span>
               <input
                 type="date"
                 value={start}
@@ -103,17 +142,19 @@ export function BookingEstimator({ vehicle }: { vehicle: Vehicle }) {
                 required
               />
             </label>
-            <label className="block">
-              <span className="mb-1.5 block text-xs text-white/50">End date</span>
-              <input
-                type="date"
-                value={end}
-                min={start ? addDays(start, 1) : undefined}
-                onChange={(e) => setEnd(e.target.value)}
-                className={dateInput}
-                required
-              />
-            </label>
+            {mode === "multi" && (
+              <label className="block">
+                <span className="mb-1.5 block text-xs text-white/50">End Date</span>
+                <input
+                  type="date"
+                  value={end}
+                  min={start || today || undefined}
+                  onChange={(e) => setEnd(e.target.value)}
+                  className={dateInput}
+                  required
+                />
+              </label>
+            )}
           </div>
         </fieldset>
 
@@ -174,9 +215,10 @@ export function BookingEstimator({ vehicle }: { vehicle: Vehicle }) {
             <>
               <dl className="space-y-2.5 text-sm">
                 <div className="flex justify-between gap-4 text-white/60">
-                  <dt>Dates</dt>
+                  <dt>{sameDay ? "Date" : "Dates"}</dt>
                   <dd className="text-right">
-                    {formatDisplayDate(start)} → {formatDisplayDate(end)}
+                    {formatDisplayDate(start)}
+                    {!sameDay && ` → ${formatDisplayDate(lastDay)}`}
                   </dd>
                 </div>
                 <div className="flex justify-between gap-4 text-white/60">
@@ -196,7 +238,7 @@ export function BookingEstimator({ vehicle }: { vehicle: Vehicle }) {
           ) : (
             <p className="flex items-center gap-2 text-sm text-white/55">
               <AlertCircle className="size-4 shrink-0 text-brass" aria-hidden="true" />
-              {start || end ? error : "Loading dates…"}
+              {today ? error : "Loading dates…"}
             </p>
           )}
         </div>
