@@ -186,7 +186,7 @@ export default function ContactPage() {
               Tell us what you <em>need.</em>
             </h2>
             <p className="mt-5 max-w-sm leading-relaxed text-graphite">
-              Fill in a few details and review your inquiry — then send it to us on WhatsApp in one tap.
+              Fill in a few details and review your inquiry — then send it to us on Telegram or WhatsApp in one tap.
             </p>
           </div>
           <ContactForm />
