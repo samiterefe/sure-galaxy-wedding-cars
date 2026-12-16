@@ -24,8 +24,8 @@
   --color-go: #3f9b6e;
   --color-stop: #c2553f;
 
-  --font-sans: var(--font-inter-tight), ui-sans-serif, system-ui, sans-serif;
-  --font-display: var(--font-instrument-serif), ui-serif, Georgia, serif;
+  --font-sans: var(--font-inter-tight), var(--font-ethiopic-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-instrument-serif), var(--font-ethiopic-serif), ui-serif, Georgia, serif;
 
   --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
 
@@ -108,9 +108,43 @@
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E");
 }
 
+/* ─────────────────────────── Amharic ─────────────────────────── */
+html[data-lang-pending] body {
+  visibility: hidden;
+}
+/* Ethiopic letters are taller and wider than Latin, and have no italic form. */
+.display:lang(am) {
+  line-height: 1.25;
+}
+.eyebrow:lang(am) {
+  letter-spacing: 0.04em;
+}
+em:lang(am) {
+  font-style: normal;
+}
+
 /* Leave room for the fixed mobile booking bar on vehicle pages. */
 @media (max-width: 1023px) {
   body:has(#mobile-book-bar) footer {
     padding-bottom: 72px;
+  }
+}
+
+/* ─────────────────────────── Printing the agreement ─────────────────────────── */
+@page agreement {
+  size: A4;
+  margin: 11mm 13mm;
+}
+@media print {
+  #agreement-sheet {
+    page: agreement;
+  }
+  body:has(#agreement-sheet) {
+    display: block;
+    min-height: 0;
+    background: #fff;
+  }
+  body:has(#agreement-sheet) > :not(main) {
+    display: none;
   }
 }

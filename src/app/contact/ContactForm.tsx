@@ -4,15 +4,18 @@ import { useId, useState, type FormEvent } from "react";
 import { ArrowRight, CalendarHeart, Car, Briefcase, CheckCircle2, PenLine, RotateCcw } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { siteConfig } from "@/config/site";
-import { buildTelegramInquiryUrl, cn, whatsappLink } from "@/lib/utils";
-import { TelegramIcon, WhatsAppIcon } from "@/components/Icons";
+import { translate, type Lang, type TKey } from "@/data/translations";
+import { useLanguage } from "@/context/LanguageContext";
+import { cn, whatsappLink } from "@/lib/utils";
+import { WhatsAppIcon } from "@/components/Icons";
+import { TelegramSendLink } from "@/components/TelegramSendLink";
 
 type RentalType = "Daily" | "Wedding / Event" | "Corporate / Long-Term";
 
-const RENTAL_TYPES: ReadonlyArray<{ value: RentalType; icon: LucideIcon; hint: string }> = [
-  { value: "Daily", icon: Car, hint: "A car for a day or a few" },
-  { value: "Wedding / Event", icon: CalendarHeart, hint: "Bridal cars & convoys" },
-  { value: "Corporate / Long-Term", icon: Briefcase, hint: "Accounts & monthly hire" },
+const RENTAL_TYPES: ReadonlyArray<{ value: RentalType; icon: LucideIcon }> = [
+  { value: "Daily", icon: Car },
+  { value: "Wedding / Event", icon: CalendarHeart },
+  { value: "Corporate / Long-Term", icon: Briefcase },
 ];
 
 interface FormState {
@@ -22,25 +25,26 @@ interface FormState {
   message: string;
 }
 
-type FormErrors = Partial<Record<keyof FormState, string>>;
+type FormErrors = Partial<Record<keyof FormState, TKey>>;
 
 const EMPTY: FormState = { name: "", phone: "", rentalType: "Daily", message: "" };
 
 function validate(values: FormState): FormErrors {
   const errors: FormErrors = {};
-  if (values.name.trim().length < 2) errors.name = "Please enter your name.";
-  if (values.phone.replace(/\D/g, "").length < 7) errors.phone = "Please enter a valid phone or WhatsApp number.";
-  if (values.message.trim().length < 5) errors.message = "Tell us a little about what you need.";
+  if (values.name.trim().length < 2) errors.name = "form.err.name";
+  if (values.phone.replace(/\D/g, "").length < 7) errors.phone = "form.err.phone";
+  if (values.message.trim().length < 5) errors.message = "form.err.message";
   return errors;
 }
 
-function buildMessage(v: FormState): string {
+function buildMessage(v: FormState, lang: Lang): string {
+  const t = (key: TKey) => translate(lang, key);
   return [
-    `Hello ${siteConfig.name}! New inquiry:`,
+    translate(lang, "form.msg.hello", { site: siteConfig.name }),
     "",
-    `Name: ${v.name.trim()}`,
-    `Phone / WhatsApp: ${v.phone.trim()}`,
-    `Rental type: ${v.rentalType}`,
+    `${t("form.msg.name")}: ${v.name.trim()}`,
+    `${t("form.phone")}: ${v.phone.trim()}`,
+    `${t("form.msg.type")}: ${t(`form.type.${v.rentalType}`)}`,
     "",
     v.message.trim(),
   ].join("\n");
@@ -48,6 +52,7 @@ function buildMessage(v: FormState): string {
 
 export function ContactForm() {
   const id = useId();
+  const { lang, t } = useLanguage();
   const [values, setValues] = useState<FormState>(EMPTY);
   const [errors, setErrors] = useState<FormErrors>({});
   const [submitted, setSubmitted] = useState(false);
@@ -65,16 +70,15 @@ export function ContactForm() {
   };
 
   if (submitted) {
-    const message = buildMessage(values);
+    const message = buildMessage(values, lang);
     return (
       <div className="animate-fade-up rounded-3xl border border-bone-line bg-white p-7 sm:p-10">
         <span className="grid size-14 place-items-center rounded-full bg-go/10 text-go">
           <CheckCircle2 className="size-7" strokeWidth={1.6} aria-hidden="true" />
         </span>
-        <h3 className="display mt-6 text-4xl">Inquiry ready, {values.name.trim().split(" ")[0]}.</h3>
+        <h3 className="display mt-6 text-4xl">{t("form.ready.title", { name: values.name.trim().split(" ")[0] ?? "" })}</h3>
         <p className="mt-3 max-w-md text-sm leading-relaxed text-graphite">
-          This demo doesn&rsquo;t store or email anything. Send your inquiry straight to the team on Telegram or
-          WhatsApp — the message below is already filled in.
+          {t("form.ready.body")}
         </p>
 
         <pre className="mt-6 rounded-2xl bg-paper p-5 font-sans text-sm leading-relaxed whitespace-pre-wrap text-graphite">
@@ -82,19 +86,12 @@ export function ContactForm() {
         </pre>
 
         <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-          <a
-            href={buildTelegramInquiryUrl(message)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="btn-brass sm:grow sm:basis-[45%]"
-          >
-            <TelegramIcon className="size-4" /> Send on Telegram
-          </a>
-          <a href={whatsappLink(message)} target="_blank" rel="noopener noreferrer" className="btn-dark sm:grow sm:basis-[45%]">
-            <WhatsAppIcon className="size-4" /> Send on WhatsApp
+          <TelegramSendLink message={message} label={t("common.sendTelegram")} className="sm:grow sm:basis-[45%]" />
+          <a href={whatsappLink(message)} target="_blank" rel="noopener noreferrer" className="btn-dark sm:grow sm:basis-[45%] sm:self-start">
+            <WhatsAppIcon className="size-4" /> {t("common.sendWhatsapp")}
           </a>
           <button type="button" onClick={() => setSubmitted(false)} className="btn-ghost-dark">
-            <PenLine className="size-4" aria-hidden="true" /> Edit
+            <PenLine className="size-4" aria-hidden="true" /> {t("common.edit")}
           </button>
           <button
             type="button"
@@ -104,7 +101,7 @@ export function ContactForm() {
             }}
             className="btn-ghost-dark"
           >
-            <RotateCcw className="size-4" aria-hidden="true" /> New inquiry
+            <RotateCcw className="size-4" aria-hidden="true" /> {t("form.new")}
           </button>
         </div>
       </div>
@@ -114,7 +111,7 @@ export function ContactForm() {
   const errorText = (key: keyof FormState) =>
     errors[key] ? (
       <p id={`${id}-${key}-error`} className="mt-1.5 text-xs text-stop">
-        {errors[key]}
+        {t(errors[key])}
       </p>
     ) : null;
 
@@ -123,7 +120,7 @@ export function ContactForm() {
       <div className="grid gap-6 sm:grid-cols-2">
         <div>
           <label htmlFor={`${id}-name`} className="field-label">
-            Full name
+            {t("form.name")}
           </label>
           <input
             id={`${id}-name`}
@@ -134,13 +131,13 @@ export function ContactForm() {
             aria-invalid={Boolean(errors.name)}
             aria-describedby={errors.name ? `${id}-name-error` : undefined}
             className={cn("field", errors.name && "border-stop")}
-            placeholder="Your name"
+            placeholder={t("form.namePlaceholder")}
           />
           {errorText("name")}
         </div>
         <div>
           <label htmlFor={`${id}-phone`} className="field-label">
-            Phone / WhatsApp
+            {t("form.phone")}
           </label>
           <input
             id={`${id}-phone`}
@@ -159,9 +156,9 @@ export function ContactForm() {
       </div>
 
       <fieldset className="mt-6">
-        <legend className="field-label">Rental type</legend>
+        <legend className="field-label">{t("form.type")}</legend>
         <div className="grid gap-3 sm:grid-cols-3">
-          {RENTAL_TYPES.map(({ value, icon: Icon, hint }) => {
+          {RENTAL_TYPES.map(({ value, icon: Icon }) => {
             const active = values.rentalType === value;
             return (
               <label
@@ -181,8 +178,8 @@ export function ContactForm() {
                 />
                 <Icon className={cn("size-5", active ? "text-brass" : "text-stone")} strokeWidth={1.6} aria-hidden="true" />
                 <span>
-                  <span className="block text-sm font-semibold">{value}</span>
-                  <span className={cn("mt-0.5 block text-xs", active ? "text-white/55" : "text-stone")}>{hint}</span>
+                  <span className="block text-sm font-semibold">{t(`form.type.${value}`)}</span>
+                  <span className={cn("mt-0.5 block text-xs", active ? "text-white/55" : "text-stone")}>{t(`form.type.${value}.hint`)}</span>
                 </span>
               </label>
             );
@@ -192,7 +189,7 @@ export function ContactForm() {
 
       <div className="mt-6">
         <label htmlFor={`${id}-message`} className="field-label">
-          Message
+          {t("form.message")}
         </label>
         <textarea
           id={`${id}-message`}
@@ -202,15 +199,15 @@ export function ContactForm() {
           aria-invalid={Boolean(errors.message)}
           aria-describedby={errors.message ? `${id}-message-error` : undefined}
           className={cn("field resize-y", errors.message && "border-stop")}
-          placeholder="Dates, number of cars, pickup location, any special requests…"
+          placeholder={t("form.messagePlaceholder")}
         />
         {errorText("message")}
       </div>
 
       <div className="mt-8 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
-        <p className="text-xs text-stone">Nothing is sent until you choose to open Telegram or WhatsApp.</p>
+        <p className="text-xs text-stone">{t("form.nothingSent")}</p>
         <button type="submit" className="btn-dark">
-          Review inquiry <ArrowRight className="size-4" aria-hidden="true" />
+          {t("form.review")} <ArrowRight className="size-4" aria-hidden="true" />
         </button>
       </div>
     </form>

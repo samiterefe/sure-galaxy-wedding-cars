@@ -3,6 +3,7 @@
 import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, ChevronDown, SlidersHorizontal } from "lucide-react";
+import { useLanguage } from "@/context/LanguageContext";
 import { CATEGORIES, TRANSMISSIONS, vehicles, type Transmission, type VehicleCategory } from "@/data/vehicles";
 
 type CategoryChoice = VehicleCategory | "All";
@@ -10,6 +11,7 @@ type TransmissionChoice = Transmission | "All";
 
 export function QuickFinder() {
   const router = useRouter();
+  const { t, td } = useLanguage();
   const [category, setCategory] = useState<CategoryChoice>("All");
   const [transmission, setTransmission] = useState<TransmissionChoice>("All");
 
@@ -37,21 +39,21 @@ export function QuickFinder() {
     >
       <div className="mb-4 flex items-center justify-between">
         <p className="eyebrow flex items-center gap-2 text-brass">
-          <SlidersHorizontal className="size-3.5" aria-hidden="true" /> Quick fleet finder
+          <SlidersHorizontal className="size-3.5" aria-hidden="true" /> {t("finder.title")}
         </p>
         <p className="text-xs text-white/45 tabular-nums" aria-live="polite">
-          {matches} {matches === 1 ? "match" : "matches"}
+          {t(matches === 1 ? "finder.match.one" : "finder.match.other", { n: matches })}
         </p>
       </div>
       <div className="grid gap-3 sm:grid-cols-[1fr_1fr_auto]">
         <label className="block">
-          <span className="sr-only">Category</span>
+          <span className="sr-only">{t("vehicle.category")}</span>
           <span className="relative block">
             <select value={category} onChange={(e) => setCategory(e.target.value as CategoryChoice)} className={selectClass}>
-              <option value="All">Any category</option>
+              <option value="All">{t("finder.anyCategory")}</option>
               {CATEGORIES.map((c) => (
                 <option key={c} value={c}>
-                  {c}
+                  {td(c)}
                 </option>
               ))}
             </select>
@@ -59,17 +61,17 @@ export function QuickFinder() {
           </span>
         </label>
         <label className="block">
-          <span className="sr-only">Transmission</span>
+          <span className="sr-only">{t("vehicle.transmission")}</span>
           <span className="relative block">
             <select
               value={transmission}
               onChange={(e) => setTransmission(e.target.value as TransmissionChoice)}
               className={selectClass}
             >
-              <option value="All">Any transmission</option>
-              {TRANSMISSIONS.map((t) => (
-                <option key={t} value={t}>
-                  {t}
+              <option value="All">{t("finder.anyTransmission")}</option>
+              {TRANSMISSIONS.map((v) => (
+                <option key={v} value={v}>
+                  {td(v)}
                 </option>
               ))}
             </select>
@@ -77,7 +79,7 @@ export function QuickFinder() {
           </span>
         </label>
         <button type="submit" className="btn-brass">
-          Find cars <ArrowRight className="size-4" aria-hidden="true" />
+          {t("finder.submit")} <ArrowRight className="size-4" aria-hidden="true" />
         </button>
       </div>
     </form>

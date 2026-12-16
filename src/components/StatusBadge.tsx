@@ -1,3 +1,4 @@
+import { T } from "@/components/T";
 import { cn } from "@/lib/utils";
 
 export function StatusBadge({ available, className }: { available: boolean; className?: string }) {
@@ -13,7 +14,7 @@ export function StatusBadge({ available, className }: { available: boolean; clas
         {available && <span className="absolute inline-flex size-full animate-ping rounded-full bg-current opacity-60" />}
         <span className="relative inline-flex size-1.5 rounded-full bg-current" />
       </span>
-      {available ? "Available" : "Currently Booked"}
+      <T k={available ? "status.available" : "status.booked"} />
     </span>
   );
 }

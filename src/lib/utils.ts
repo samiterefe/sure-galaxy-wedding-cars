@@ -1,4 +1,5 @@
 import { siteConfig } from "@/config/site";
+import type { Lang } from "@/data/translations";
 
 /** Joins class names, skipping falsy values. */
 export function cn(...classes: Array<string | false | null | undefined>): string {
@@ -31,6 +32,12 @@ export function whatsappLink(message?: string): string {
 export function buildTelegramInquiryUrl(message: string): string {
   return `https://t.me/${siteConfig.telegramUsername}?text=${encodeURIComponent(message)}`;
 }
+
+/**
+ * t.me answers "400 Bad Request" when the link passes roughly 4,090 characters,
+ * and every Amharic letter takes 9 characters once encoded.
+ */
+export const TELEGRAM_URL_LIMIT = 4000;
 
 export const telLink = (): string => `tel:${siteConfig.phoneE164}`;
 /** mailto: link, or null when no email is configured in siteConfig. */
@@ -72,10 +79,24 @@ export function daysBetween(startISO: string, endISO: string): number {
   return Math.round((end.getTime() - start.getTime()) / 86_400_000);
 }
 
-/** "2026-12-09" → "Wed, 9 Dec 2026" */
-export function formatDisplayDate(iso: string): string {
+/**
+ * "2026-12-09" → "Wed, 9 Dec 2026". Amharic dates are marked እ.ኤ.አ. (Gregorian)
+ * so they can't be mistaken for the Ethiopian calendar.
+ */
+export function formatDisplayDate(iso: string, lang: Lang = "en"): string {
   const date = parseISODate(iso);
   if (!date) return iso;
+  if (lang === "am") {
+    const formatted = new Intl.DateTimeFormat("am-ET", {
+      weekday: "long",
+      day: "numeric",
+      month: "long",
+      year: "numeric",
+      timeZone: "UTC",
+      calendar: "gregory",
+    }).format(date);
+    return `${formatted} እ.ኤ.አ.`;
+  }
   return new Intl.DateTimeFormat("en-GB", {
     weekday: "short",
     day: "numeric",

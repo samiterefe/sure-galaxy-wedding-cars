@@ -12,21 +12,19 @@ import {
   type Transmission,
   type VehicleCategory,
 } from "@/data/vehicles";
+import { T } from "@/components/T";
 import { VehicleCard } from "@/components/VehicleCard";
+import { useLanguage } from "@/context/LanguageContext";
 import { cn } from "@/lib/utils";
 
 type CategoryFilter = VehicleCategory | "All";
 type TransmissionFilter = Transmission | "All";
 type SortOption = "featured" | "name-asc" | "category";
 
-const SORT_OPTIONS: ReadonlyArray<{ value: SortOption; label: string }> = [
-  { value: "featured", label: "Featured" },
-  { value: "name-asc", label: "Name: A–Z" },
-  { value: "category", label: "Category" },
-];
+const SORT_OPTIONS: ReadonlyArray<SortOption> = ["featured", "name-asc", "category"];
 
 function isSortOption(value: string): value is SortOption {
-  return SORT_OPTIONS.some((o) => o.value === value);
+  return (SORT_OPTIONS as ReadonlyArray<string>).includes(value);
 }
 
 export interface FleetFilters {
@@ -74,6 +72,7 @@ export function FleetCatalogFromParams() {
 }
 
 export function FleetCatalog({ initial = DEFAULT_FILTERS }: { initial?: FleetFilters }) {
+  const { t, td } = useLanguage();
   const [filters, setFilters] = useState<FleetFilters>(initial);
   const set = <K extends keyof FleetFilters>(key: K, value: FleetFilters[K]) =>
     setFilters((prev) => ({ ...prev, [key]: value }));
@@ -135,7 +134,7 @@ export function FleetCatalog({ initial = DEFAULT_FILTERS }: { initial?: FleetFil
                           : "border-bone-line bg-white text-graphite hover:border-ink/40 hover:text-ink",
                       )}
                     >
-                      {c}
+                      {c === "All" ? t("fleet.all") : td(c)}
                       <span className={cn("text-[0.68rem] tabular-nums", active ? "text-brass" : "text-stone")}>
                         {countFor(c)}
                       </span>
@@ -148,20 +147,20 @@ export function FleetCatalog({ initial = DEFAULT_FILTERS }: { initial?: FleetFil
             <div className="flex flex-wrap items-center gap-2 sm:gap-3">
               {/* Transmission segmented control */}
               <div className="flex rounded-full border border-bone-line bg-white p-1" role="group" aria-label="Filter by transmission">
-                {(["All", ...TRANSMISSIONS] as const).map((t) => {
-                  const active = filters.transmission === t;
+                {(["All", ...TRANSMISSIONS] as const).map((gear) => {
+                  const active = filters.transmission === gear;
                   return (
                     <button
-                      key={t}
+                      key={gear}
                       type="button"
-                      onClick={() => set("transmission", t)}
+                      onClick={() => set("transmission", gear)}
                       aria-pressed={active}
                       className={cn(
                         "rounded-full px-3.5 py-1.5 text-xs font-semibold transition",
                         active ? "bg-ink text-paper" : "text-graphite hover:text-ink",
                       )}
                     >
-                      {t === "All" ? "Any gearbox" : t}
+                      {gear === "All" ? t("fleet.anyGearbox") : td(gear)}
                     </button>
                   );
                 })}
@@ -180,7 +179,7 @@ export function FleetCatalog({ initial = DEFAULT_FILTERS }: { initial?: FleetFil
                   aria-hidden="true"
                   className="relative h-6 w-10 rounded-full bg-bone-line transition peer-checked:bg-go peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-brass after:absolute after:top-1 after:left-1 after:size-4 after:rounded-full after:bg-white after:shadow after:transition-transform peer-checked:after:translate-x-4"
                 />
-                Available only
+                {t("fleet.availableOnly")}
               </label>
 
               {/* Sort */}
@@ -196,8 +195,8 @@ export function FleetCatalog({ initial = DEFAULT_FILTERS }: { initial?: FleetFil
                   className="appearance-none rounded-full border border-bone-line bg-white py-2.5 pr-9 pl-9 text-xs font-semibold text-ink transition hover:border-ink/40 focus:border-ink focus:outline-none"
                 >
                   {SORT_OPTIONS.map((o) => (
-                    <option key={o.value} value={o.value}>
-                      {o.label}
+                    <option key={o} value={o}>
+                      {t(`fleet.sort.${o}`)}
                     </option>
                   ))}
                 </select>
@@ -212,8 +211,11 @@ export function FleetCatalog({ initial = DEFAULT_FILTERS }: { initial?: FleetFil
       <section className="container-x py-10 sm:py-14">
         <div className="mb-8 flex items-center justify-between gap-4">
           <p className="text-sm text-graphite" aria-live="polite">
-            Showing <span className="font-semibold text-ink tabular-nums">{results.length}</span> of{" "}
-            <span className="tabular-nums">{vehicles.length}</span> vehicles
+            <T
+              k="fleet.showing"
+              vars={{ n: results.length, total: vehicles.length }}
+              em="font-semibold text-ink not-italic tabular-nums"
+            />
           </p>
           <button
             type="button"
@@ -221,7 +223,7 @@ export function FleetCatalog({ initial = DEFAULT_FILTERS }: { initial?: FleetFil
             disabled={!isDirty}
             className="flex items-center gap-1.5 text-sm font-medium text-ink underline-offset-4 transition hover:underline disabled:pointer-events-none disabled:opacity-30"
           >
-            <RotateCcw className="size-3.5" aria-hidden="true" /> Reset filters
+            <RotateCcw className="size-3.5" aria-hidden="true" /> {t("fleet.reset")}
           </button>
         </div>
 
@@ -236,12 +238,12 @@ export function FleetCatalog({ initial = DEFAULT_FILTERS }: { initial?: FleetFil
         ) : (
           <div className="flex flex-col items-center rounded-3xl border border-dashed border-bone-line px-6 py-20 text-center">
             <SearchX className="size-10 text-stone" strokeWidth={1.3} aria-hidden="true" />
-            <h2 className="display mt-6 text-3xl">No vehicles match those filters.</h2>
+            <h2 className="display mt-6 text-3xl">{t("fleet.empty.title")}</h2>
             <p className="mt-3 max-w-sm text-sm text-graphite">
-              Try a different combination — or message us, as the fleet changes often.
+              {t("fleet.empty.body")}
             </p>
             <button type="button" onClick={reset} className="btn-dark mt-8">
-              <RotateCcw className="size-4" aria-hidden="true" /> Reset filters
+              <RotateCcw className="size-4" aria-hidden="true" /> {t("fleet.reset")}
             </button>
           </div>
         )}

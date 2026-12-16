@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import { AlertCircle, CalendarDays, ChevronDown, Minus, Phone, Plus } from "lucide-react";
 import type { Vehicle } from "@/data/vehicles";
+import type { TKey } from "@/data/translations";
 import { siteConfig } from "@/config/site";
 import {
   addDays,
@@ -14,6 +15,7 @@ import {
   toISODate,
   whatsappLink,
 } from "@/lib/utils";
+import { useLanguage } from "@/context/LanguageContext";
 import { TelegramIcon, WhatsAppIcon } from "@/components/Icons";
 
 type VehicleChoice = 1 | 2 | 3 | 4 | "5+";
@@ -21,16 +23,10 @@ const VEHICLE_CHOICES: ReadonlyArray<VehicleChoice> = [1, 2, 3, 4, "5+"];
 const MAX_VEHICLES = 20;
 
 type DateMode = "single" | "multi";
-const DATE_MODES: ReadonlyArray<{ value: DateMode; label: string }> = [
-  { value: "single", label: "Single Day" },
-  { value: "multi", label: "Multi-Day" },
-];
-
-function plural(n: number, word: string): string {
-  return `${n} ${word}${n === 1 ? "" : "s"}`;
-}
+const DATE_MODES: ReadonlyArray<DateMode> = ["single", "multi"];
 
 export function BookingEstimator({ vehicle }: { vehicle: Vehicle }) {
+  const { lang, t } = useLanguage();
   // Dates are set after mount so the static HTML never bakes in the build date.
   const [today, setToday] = useState("");
   const [mode, setMode] = useState<DateMode>("single");
@@ -41,10 +37,10 @@ export function BookingEstimator({ vehicle }: { vehicle: Vehicle }) {
   const [customCount, setCustomCount] = useState(5);
 
   useEffect(() => {
-    const t = toISODate(new Date());
-    setToday(t);
-    setStart(addDays(t, 1));
-    setEnd(addDays(t, 2));
+    const now = toISODate(new Date());
+    setToday(now);
+    setStart(addDays(now, 1));
+    setEnd(addDays(now, 2));
   }, []);
 
   const handleMode = (next: DateMode) => {
@@ -66,10 +62,13 @@ export function BookingEstimator({ vehicle }: { vehicle: Vehicle }) {
   const days = start && lastDay ? daysBetween(start, lastDay) + 1 : 0;
   const sameDay = start === lastDay;
 
-  const error = useMemo((): string | null => {
-    if (!start || !lastDay) return mode === "single" ? "Choose an event date." : "Choose a start and end date.";
-    if (today && start < today) return `${mode === "single" ? "Event" : "Start"} date can’t be in the past.`;
-    if (days < 1) return "End date can’t be before the start date.";
+  const daysLabel = t(days === 1 ? "common.days.one" : "common.days.other", { n: days });
+  const carsLabel = t(vehicleCount === 1 ? "common.cars.one" : "common.cars.other", { n: vehicleCount });
+
+  const error = useMemo((): TKey | null => {
+    if (!start || !lastDay) return mode === "single" ? "est.err.event" : "est.err.range";
+    if (today && start < today) return mode === "single" ? "est.err.eventPast" : "est.err.startPast";
+    if (days < 1) return "est.err.order";
     return null;
   }, [mode, start, lastDay, today, days]);
 
@@ -77,15 +76,16 @@ export function BookingEstimator({ vehicle }: { vehicle: Vehicle }) {
   const booked = !vehicle.available;
 
   const message = useMemo(() => {
-    const when = sameDay
-      ? `on ${formatDisplayDate(start)}`
-      : `from ${formatDisplayDate(start)} to ${formatDisplayDate(lastDay)}`;
-    let text =
-      `Hello ${siteConfig.name}, I would like to request the price and availability for ${vehicle.name} ` +
-      `(${plural(vehicleCount, "car")}) ${when} (${plural(days, "day")}).`;
-    if (booked) text += " I see it's listed as currently booked — please share the next available dates or a similar option.";
-    return text;
-  }, [vehicle, start, lastDay, sameDay, days, vehicleCount, booked]);
+    const text = t(sameDay ? "est.msg.single" : "est.msg.multi", {
+      site: siteConfig.name,
+      car: vehicle.name,
+      cars: carsLabel,
+      days: daysLabel,
+      start: formatDisplayDate(start, lang),
+      end: formatDisplayDate(lastDay, lang),
+    });
+    return booked ? text + t("est.msg.booked") : text;
+  }, [t, lang, vehicle, start, lastDay, sameDay, daysLabel, carsLabel, booked]);
 
   const dateInput =
     "scheme-dark w-full rounded-xl border border-ink-line bg-ink-2 px-4 py-3 text-sm font-medium text-paper transition focus:border-brass focus:outline-none [&::-webkit-calendar-picker-indicator]:opacity-60";
@@ -94,26 +94,26 @@ export function BookingEstimator({ vehicle }: { vehicle: Vehicle }) {
     <div className="overflow-hidden rounded-3xl bg-ink text-paper shadow-[0_40px_80px_-40px_rgba(11,11,12,0.6)]">
       {/* Pricing header */}
       <div className="border-b border-white/10 p-6 sm:p-7">
-        <p className="eyebrow text-white/40">Pricing</p>
-        <p className="display mt-2 text-4xl sm:text-5xl">Contact for Price</p>
-        <p className="mt-2 text-sm text-white/50">Custom wedding &amp; daily rates — quoted directly by the owner.</p>
+        <p className="eyebrow text-white/40">{t("est.pricing")}</p>
+        <p className="display mt-2 text-4xl sm:text-5xl">{t("common.contactForPrice")}</p>
+        <p className="mt-2 text-sm text-white/50">{t("est.pricingNote")}</p>
       </div>
 
       <div className="space-y-6 p-6 sm:p-7">
         {booked && (
           <p className="flex gap-3 rounded-xl border border-stop/40 bg-stop/10 p-4 text-sm text-white/80">
             <AlertCircle className="mt-0.5 size-4 shrink-0 text-stop" aria-hidden="true" />
-            Currently booked. You can still send an inquiry — we&rsquo;ll reply with the next open dates or a similar car.
+            {t("est.bookedNote")}
           </p>
         )}
 
         {/* Dates */}
         <fieldset>
           <legend className="eyebrow mb-3 flex items-center gap-2 text-white/40">
-            <CalendarDays className="size-3.5" aria-hidden="true" /> Rental dates
+            <CalendarDays className="size-3.5" aria-hidden="true" /> {t("est.dates")}
           </legend>
           <div className="mb-3 grid grid-cols-2 gap-2">
-            {DATE_MODES.map(({ value, label }) => (
+            {DATE_MODES.map((value) => (
               <button
                 key={value}
                 type="button"
@@ -126,13 +126,13 @@ export function BookingEstimator({ vehicle }: { vehicle: Vehicle }) {
                     : "border-ink-line bg-ink-2 text-white/70 hover:border-white/30 hover:text-paper",
                 )}
               >
-                {label}
+                {t(`est.${value}`)}
               </button>
             ))}
           </div>
           <div className={cn("grid gap-3", mode === "multi" && "grid-cols-2")}>
             <label className="block">
-              <span className="mb-1.5 block text-xs text-white/50">{mode === "single" ? "Event Date" : "Start Date"}</span>
+              <span className="mb-1.5 block text-xs text-white/50">{t(mode === "single" ? "est.eventDate" : "est.startDate")}</span>
               <input
                 type="date"
                 value={start}
@@ -144,7 +144,7 @@ export function BookingEstimator({ vehicle }: { vehicle: Vehicle }) {
             </label>
             {mode === "multi" && (
               <label className="block">
-                <span className="mb-1.5 block text-xs text-white/50">End Date</span>
+                <span className="mb-1.5 block text-xs text-white/50">{t("est.endDate")}</span>
                 <input
                   type="date"
                   value={end}
@@ -160,7 +160,7 @@ export function BookingEstimator({ vehicle }: { vehicle: Vehicle }) {
 
         {/* Vehicles */}
         <fieldset>
-          <legend className="eyebrow mb-3 text-white/40">Number of vehicles</legend>
+          <legend className="eyebrow mb-3 text-white/40">{t("est.vehicleCount")}</legend>
           <div className="grid grid-cols-5 gap-2">
             {VEHICLE_CHOICES.map((c) => (
               <button
@@ -181,7 +181,7 @@ export function BookingEstimator({ vehicle }: { vehicle: Vehicle }) {
           </div>
           {choice === "5+" && (
             <div className="mt-3 flex items-center justify-between rounded-xl border border-ink-line bg-ink-2 p-2 pl-4">
-              <span className="text-xs text-white/55">Group size</span>
+              <span className="text-xs text-white/55">{t("est.groupSize")}</span>
               <div className="flex items-center gap-1">
                 <button
                   type="button"
@@ -215,30 +215,30 @@ export function BookingEstimator({ vehicle }: { vehicle: Vehicle }) {
             <>
               <dl className="space-y-2.5 text-sm">
                 <div className="flex justify-between gap-4 text-white/60">
-                  <dt>{sameDay ? "Date" : "Dates"}</dt>
+                  <dt>{t(sameDay ? "est.date" : "est.datesRow")}</dt>
                   <dd className="text-right">
-                    {formatDisplayDate(start)}
-                    {!sameDay && ` → ${formatDisplayDate(lastDay)}`}
+                    {formatDisplayDate(start, lang)}
+                    {!sameDay && ` → ${formatDisplayDate(lastDay, lang)}`}
                   </dd>
                 </div>
                 <div className="flex justify-between gap-4 text-white/60">
-                  <dt>Duration</dt>
-                  <dd className="tabular-nums">{plural(days, "day")}</dd>
+                  <dt>{t("est.duration")}</dt>
+                  <dd className="tabular-nums">{daysLabel}</dd>
                 </div>
                 <div className="flex justify-between gap-4 text-white/60">
-                  <dt>Vehicles</dt>
-                  <dd className="tabular-nums">{plural(vehicleCount, "car")}</dd>
+                  <dt>{t("est.vehicles")}</dt>
+                  <dd className="tabular-nums">{carsLabel}</dd>
                 </div>
               </dl>
               <p className="mt-4 border-t border-dashed border-white/15 pt-4 text-[0.7rem] leading-relaxed text-white/35">
-                Send your request and the owner will reply with a custom quote, deposit and terms.
-                {days >= 7 && " Renting for a week or more? Ask about long-term rates."}
+                {t("est.reply")}
+                {days >= 7 && ` ${t("est.longTerm")}`}
               </p>
             </>
           ) : (
             <p className="flex items-center gap-2 text-sm text-white/55">
               <AlertCircle className="size-4 shrink-0 text-brass" aria-hidden="true" />
-              {today ? error : "Loading dates…"}
+              {t(today && error ? error : "est.loading")}
             </p>
           )}
         </div>
@@ -247,15 +247,15 @@ export function BookingEstimator({ vehicle }: { vehicle: Vehicle }) {
         <div className="space-y-3">
           {valid ? (
             <a href={whatsappLink(message)} target="_blank" rel="noopener noreferrer" className="btn-brass w-full py-4">
-              <WhatsAppIcon className="size-4" /> {booked ? "Ask About Availability on WhatsApp" : "Request Price on WhatsApp"}
+              <WhatsAppIcon className="size-4" /> {t(booked ? "est.whatsappBooked" : "est.whatsapp")}
             </a>
           ) : (
             <button type="button" disabled className="btn-brass w-full py-4">
-              <WhatsAppIcon className="size-4" /> {booked ? "Ask About Availability on WhatsApp" : "Request Price on WhatsApp"}
+              <WhatsAppIcon className="size-4" /> {t(booked ? "est.whatsappBooked" : "est.whatsapp")}
             </button>
           )}
           <a href={telLink()} className="btn-ghost-light w-full">
-            <Phone className="size-4" aria-hidden="true" /> Call for Price ({siteConfig.phoneDisplay})
+            <Phone className="size-4" aria-hidden="true" /> {t("est.call", { phone: siteConfig.phoneDisplay })}
           </a>
           {valid ? (
             <a
@@ -265,11 +265,11 @@ export function BookingEstimator({ vehicle }: { vehicle: Vehicle }) {
               className="btn w-full bg-white/10 text-paper hover:bg-white/15"
             >
               <TelegramIcon className="size-4 text-[#2AABEE]" />{" "}
-              {booked ? "Ask About Availability on Telegram" : "Inquire on Telegram"}
+              {t(booked ? "est.telegramBooked" : "est.telegram")}
             </a>
           ) : (
             <button type="button" disabled className="btn w-full bg-white/10 text-paper">
-              <TelegramIcon className="size-4 text-[#2AABEE]" /> Inquire on Telegram
+              <TelegramIcon className="size-4 text-[#2AABEE]" /> {t("est.telegram")}
             </button>
           )}
         </div>
@@ -277,7 +277,7 @@ export function BookingEstimator({ vehicle }: { vehicle: Vehicle }) {
         {valid && (
           <details className="group rounded-xl border border-white/10 text-xs">
             <summary className="flex cursor-pointer list-none items-center justify-between px-4 py-3 text-white/50 transition hover:text-white/80 [&::-webkit-details-marker]:hidden">
-              Preview your message
+              {t("est.preview")}
               <ChevronDown className="size-3.5 transition group-open:rotate-180" aria-hidden="true" />
             </summary>
             <pre className="border-t border-white/10 px-4 py-3 font-sans leading-relaxed whitespace-pre-wrap text-white/60">

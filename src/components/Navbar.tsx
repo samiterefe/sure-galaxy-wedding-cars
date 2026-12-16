@@ -6,6 +6,8 @@ import { usePathname } from "next/navigation";
 import { Menu, Phone, X } from "lucide-react";
 import { navLinks, siteConfig } from "@/config/site";
 import { cn, telLink, whatsappLink } from "@/lib/utils";
+import { useLanguage } from "@/context/LanguageContext";
+import { LanguageToggle } from "@/components/LanguageToggle";
 import { Logo } from "@/components/Logo";
 import { TikTokIcon, WhatsAppIcon } from "@/components/Icons";
 
@@ -18,6 +20,7 @@ function isActive(pathname: string, href: string): boolean {
 
 export function Navbar() {
   const pathname = usePathname();
+  const { t } = useLanguage();
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -67,7 +70,7 @@ export function Navbar() {
                     active ? "text-paper" : "text-white/55 hover:text-paper",
                   )}
                 >
-                  {link.label}
+                  {t(link.key)}
                   {active && <span className="absolute inset-x-4 -bottom-0.5 h-px bg-brass" />}
                 </Link>
               </li>
@@ -75,23 +78,24 @@ export function Navbar() {
           })}
         </ul>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5 sm:gap-2">
           <a
             href={telLink()}
-            className="hidden items-center gap-2 rounded-full px-3 py-2 text-sm text-white/60 transition hover:text-paper lg:flex"
+            className="hidden items-center gap-2 rounded-full px-3 py-2 text-sm whitespace-nowrap text-white/60 transition hover:text-paper lg:flex"
           >
             <Phone className="size-3.5" aria-hidden="true" />
             {siteConfig.phoneDisplay}
           </a>
+          <LanguageToggle />
           <a
-            href={whatsappLink(`Hello ${siteConfig.name}, I'd like to ask about renting a car.`)}
+            href={whatsappLink(t("common.askRenting", { site: siteConfig.name }))}
             target="_blank"
             rel="noopener noreferrer"
-            className="btn-brass px-4 py-2.5 text-xs sm:px-5"
+            aria-label={t("nav.whatsappUs")}
+            className="btn-brass size-10 px-0 py-0 text-xs whitespace-nowrap sm:size-auto sm:px-5 sm:py-2.5"
           >
             <WhatsAppIcon className="size-4" />
-            <span className="hidden sm:inline">WhatsApp Us</span>
-            <span className="sm:hidden">Chat</span>
+            <span className="hidden sm:inline">{t("nav.whatsappUs")}</span>
           </a>
           <button
             type="button"
@@ -129,7 +133,7 @@ export function Navbar() {
                     className={cn("flex items-baseline gap-4 border-b border-white/10 py-5", active ? "text-brass" : "text-paper")}
                   >
                     <span className="text-xs text-white/35 tabular-nums">0{i + 1}</span>
-                    <span className="display text-5xl">{link.label}</span>
+                    <span className="display text-5xl">{t(link.key)}</span>
                   </Link>
                 </li>
               );
@@ -137,10 +141,10 @@ export function Navbar() {
           </ul>
           <div className="mt-auto grid gap-3">
             <a href={whatsappLink()} target="_blank" rel="noopener noreferrer" className="btn-brass w-full">
-              <WhatsAppIcon className="size-4" /> WhatsApp {siteConfig.phoneDisplay}
+              <WhatsAppIcon className="size-4" /> {t("contact.whatsapp")} {siteConfig.phoneDisplay}
             </a>
             <a href={telLink()} className="btn-ghost-light w-full">
-              <Phone className="size-4" aria-hidden="true" /> Call directly
+              <Phone className="size-4" aria-hidden="true" /> {t("nav.callDirectly")}
             </a>
             <a
               href={siteConfig.tiktok.url}

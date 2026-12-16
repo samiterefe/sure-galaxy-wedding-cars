@@ -2,6 +2,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import type { Vehicle } from "@/data/vehicles";
 import { SafeImage } from "@/components/SafeImage";
+import { T, TD, VehicleText } from "@/components/T";
 import { StatusBadge } from "@/components/StatusBadge";
 import { VehicleSpecs } from "@/components/VehicleSpecs";
 import { cn } from "@/lib/utils";
@@ -35,12 +36,12 @@ export function VehicleCard({ vehicle, size = "default", priority = false }: Veh
         <div className="absolute inset-x-4 top-4 flex items-start justify-between gap-2">
           <StatusBadge available={vehicle.available} />
           <span className="rounded-full bg-white/90 px-2.5 py-1 text-[0.68rem] font-semibold tracking-wide text-ink uppercase backdrop-blur-md">
-            {vehicle.category}
+            <TD v={vehicle.category} />
           </span>
         </div>
         {vehicle.highlight && (
           <span className="absolute bottom-4 left-4 rounded-full bg-brass px-3 py-1 text-[0.68rem] font-semibold tracking-wide text-ink">
-            {vehicle.highlight}
+            <VehicleText vehicle={vehicle} field="highlight" />
           </span>
         )}
       </div>
@@ -63,8 +64,8 @@ export function VehicleCard({ vehicle, size = "default", priority = false }: Veh
 
         <div className="mt-auto flex items-end justify-between gap-3 pt-6">
           <p className="flex flex-col">
-            <span className="text-lg font-semibold tracking-tight text-ink">Contact for Price</span>
-            <span className="mt-0.5 text-[0.68rem] tracking-wide text-stone uppercase">Custom Wedding &amp; Daily Rates</span>
+            <span className="text-lg font-semibold tracking-tight text-ink"><T k="common.contactForPrice" /></span>
+            <span className="mt-0.5 text-[0.68rem] tracking-wide text-stone uppercase"><T k="common.customRates" /></span>
           </p>
         </div>
       </div>

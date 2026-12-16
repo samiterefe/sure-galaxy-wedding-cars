@@ -14,7 +14,10 @@ import {
 } from "lucide-react";
 import { siteConfig } from "@/config/site";
 import { CATEGORIES, IMAGES, getFeaturedVehicles, vehicles } from "@/data/vehicles";
-import { telLink, whatsappLink } from "@/lib/utils";
+import { telLink } from "@/lib/utils";
+import { Address, T } from "@/components/T";
+import { BridalGuaranteeFaq } from "@/components/BridalGuaranteeFaq";
+import { ChatLink } from "@/components/ChatLink";
 import { SafeImage } from "@/components/SafeImage";
 import { QuickFinder } from "@/components/QuickFinder";
 import { VehicleCard } from "@/components/VehicleCard";
@@ -24,41 +27,41 @@ import { TelegramIcon, WhatsAppIcon } from "@/components/Icons";
 const pillars = [
   {
     icon: BadgeCheck,
-    title: "Wedding-ready presentation",
-    body: "Cars are detailed before every booking and can be dressed with ribbons and flowers for the big day.",
+    title: "home.pillar1.title",
+    body: "home.pillar1.body",
   },
   {
     icon: ReceiptText,
-    title: "Custom quotes, direct from the owner",
-    body: "Every wedding and rental is different. Send your dates and number of cars and get a personal quote.",
+    title: "home.pillar2.title",
+    body: "home.pillar2.body",
   },
   {
     icon: KeyRound,
-    title: "Chauffeur or self-drive",
-    body: "Let a professional driver handle the procession, or take the keys yourself for everyday trips.",
+    title: "home.pillar3.title",
+    body: "home.pillar3.body",
   },
   {
     icon: Clock3,
-    title: "Direct WhatsApp booking",
-    body: "No call centres or booking portals. Message Sure.Galaxy directly and plan your cars with a real person.",
+    title: "home.pillar4.title",
+    body: "home.pillar4.body",
   },
 ] as const;
 
 const steps = [
   {
     icon: ListFilter,
-    title: "Browse & filter the fleet",
-    body: "Narrow by category, transmission and availability to find the right car for the occasion.",
+    title: "home.step1.title",
+    body: "home.step1.body",
   },
   {
     icon: CalendarRange,
-    title: "Pick dates & number of cars",
-    body: "Choose your dates and how many vehicles you need for the convoy or rental.",
+    title: "home.step2.title",
+    body: "home.step2.body",
   },
   {
     icon: WhatsAppIcon,
-    title: "Confirm directly on WhatsApp",
-    body: "One tap sends a pre-filled message with your car and dates to Sure.Galaxy, who replies with a price and confirms the details.",
+    title: "home.step3.title",
+    body: "home.step3.body",
   },
 ] as const;
 
@@ -67,11 +70,11 @@ export default function HomePage() {
   const availableCount = vehicles.filter((v) => v.available).length;
 
   const facts = [
-    { value: String(vehicles.length), label: "Vehicles in fleet" },
-    { value: String(CATEGORIES.length), label: "Categories" },
-    { value: "1–5+", label: "Cars per booking" },
-    { value: String(availableCount), label: "Available now" },
-  ];
+    { value: String(vehicles.length), label: "home.fact.vehicles" },
+    { value: String(CATEGORIES.length), label: "home.fact.categories" },
+    { value: "1–5+", label: "home.fact.perBooking" },
+    { value: String(availableCount), label: "home.fact.available" },
+  ] as const;
 
   return (
     <>
@@ -88,28 +91,27 @@ export default function HomePage() {
           <div className="max-w-3xl">
             <p className="inline-flex animate-fade-up items-center gap-2.5 rounded-full border border-brass/40 bg-ink/40 px-4 py-2 text-[0.68rem] font-semibold tracking-[0.24em] text-brass uppercase backdrop-blur">
               <span className="size-1.5 rounded-full bg-brass" />
-              {siteConfig.name} • {siteConfig.location.area}
+              {siteConfig.name} • <Address part="area" />
             </p>
             <h1 className="mt-7 animate-fade-up [animation-delay:80ms]">
-              <span className="display block text-[3.7rem] tracking-[0.02em] whitespace-nowrap text-brass-light sm:text-8xl lg:text-[8.5rem]">
+              <span lang="en" className="display block text-[3.7rem] tracking-[0.02em] whitespace-nowrap text-brass-light sm:text-8xl lg:text-[8.5rem]">
                 <em className="text-brass">Sure</em>
                 <span className="text-brass">.</span>Galaxy
               </span>
               <span className="display mt-1 block text-[2.6rem] text-paper sm:text-6xl lg:text-[4.5rem]">
-                Wedding <em>Cars</em>
+                <T k="home.hero.wedding" />
               </span>
               <span className="mt-6 flex items-center gap-4 text-sm font-semibold tracking-[0.2em] text-white/80 uppercase sm:text-base">
                 <span aria-hidden="true" className="h-px w-10 bg-brass" />
-                Luxury Convoys &amp; Executive Rentals
+                <T k="home.hero.tag" />
               </span>
             </h1>
             <p className="mt-7 max-w-xl animate-fade-up text-base leading-relaxed text-white/65 [animation-delay:160ms] sm:text-lg">
-              Luxury wedding convoys, bridal limousines and executive Mercedes &amp; SUV rentals across{" "}
-              {siteConfig.location.city} — custom quotes and direct booking on Telegram &amp; WhatsApp.
+              <T k="home.hero.sub" />
             </p>
             <div className="mt-9 flex animate-fade-up flex-wrap gap-3 [animation-delay:240ms]">
               <Link href="/fleet/" className="btn-brass">
-                Explore the Fleet <ArrowRight className="size-4" aria-hidden="true" />
+                <T k="home.hero.explore" /> <ArrowRight className="size-4" aria-hidden="true" />
               </Link>
               <a
                 href={siteConfig.telegramUrl}
@@ -117,7 +119,7 @@ export default function HomePage() {
                 rel="noopener noreferrer"
                 className="btn-ghost-light"
               >
-                <TelegramIcon className="size-4" /> Message on Telegram
+                <TelegramIcon className="size-4" /> <T k="home.hero.telegram" />
               </a>
             </div>
             <div className="mt-7 flex animate-fade-up flex-col gap-2.5 text-sm text-white/60 [animation-delay:280ms] sm:flex-row sm:flex-wrap sm:gap-x-6">
@@ -128,7 +130,7 @@ export default function HomePage() {
                 className="flex items-center gap-2 transition hover:text-brass"
               >
                 <MapPin className="size-4 text-brass" aria-hidden="true" />
-                {siteConfig.location.area}, {siteConfig.location.line1}
+                <Address part="line" />
               </a>
               <a href={telLink()} className="flex items-center gap-2 transition hover:text-brass">
                 <Phone className="size-4 text-brass" aria-hidden="true" />
@@ -141,7 +143,7 @@ export default function HomePage() {
             <dl className="grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-4 lg:max-w-md lg:grid-cols-2">
               {facts.map((f) => (
                 <div key={f.label} className="flex flex-col-reverse border-l border-white/15 pl-4">
-                  <dt className="text-[0.68rem] tracking-wide text-white/45 uppercase">{f.label}</dt>
+                  <dt className="text-[0.68rem] tracking-wide text-white/45 uppercase"><T k={f.label} /></dt>
                   <dd className="display text-3xl text-paper tabular-nums">{f.value}</dd>
                 </div>
               ))}
@@ -156,16 +158,12 @@ export default function HomePage() {
         <div className="container-x">
           <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
             <SectionHeading
-              eyebrow="The Sure.Galaxy fleet"
-              title={
-                <>
-                  Chosen for the <em>moments</em> that count.
-                </>
-              }
-              intro="Classic white convoy Mercedes, the beloved “Smiling” E-Class, executive W211s and a bridal stretch limousine."
+              eyebrow={<T k="home.featured.eyebrow" />}
+              title={<T k="home.featured.title" />}
+              intro={<T k="home.featured.intro" />}
             />
             <Link href="/fleet/" className="btn-ghost-dark shrink-0">
-              View all {vehicles.length} vehicles <ArrowRight className="size-4" aria-hidden="true" />
+              <T k="home.featured.viewAll" vars={{ n: vehicles.length }} /> <ArrowRight className="size-4" aria-hidden="true" />
             </Link>
           </div>
 
@@ -182,13 +180,9 @@ export default function HomePage() {
         <div className="container-x grid gap-16 lg:grid-cols-12">
           <div className="lg:col-span-4">
             <SectionHeading
-              eyebrow={`Why ${siteConfig.name}`}
-              title={
-                <>
-                  Simple, honest, <em>well kept.</em>
-                </>
-              }
-              intro="No hidden fees in fine print and no booking maze — just beautifully presented cars and a direct line to the team who looks after them."
+              eyebrow={<T k="home.pillars.eyebrow" vars={{ site: siteConfig.name }} />}
+              title={<T k="home.pillars.title" />}
+              intro={<T k="home.pillars.intro" />}
             />
           </div>
           <ul className="grid gap-px overflow-hidden rounded-2xl border border-bone-line bg-bone-line sm:grid-cols-2 lg:col-span-8">
@@ -200,8 +194,8 @@ export default function HomePage() {
                   </span>
                   <span className="display text-2xl text-bone-line tabular-nums">0{i + 1}</span>
                 </div>
-                <h3 className="mt-8 text-lg font-semibold tracking-tight">{title}</h3>
-                <p className="mt-3 text-sm leading-relaxed text-graphite">{body}</p>
+                <h3 className="mt-8 text-lg font-semibold tracking-tight"><T k={title} /></h3>
+                <p className="mt-3 text-sm leading-relaxed text-graphite"><T k={body} /></p>
               </li>
             ))}
           </ul>
@@ -214,12 +208,8 @@ export default function HomePage() {
           <SectionHeading
             tone="dark"
             align="center"
-            eyebrow="How it works"
-            title={
-              <>
-                Three steps. <em className="text-brass-light">No paperwork maze.</em>
-              </>
-            }
+            eyebrow={<T k="home.how.eyebrow" />}
+            title={<T k="home.how.title" em="text-brass-light" />}
           />
           <ol className="relative mt-20 grid gap-12 md:grid-cols-3 md:gap-8">
             <span
@@ -231,19 +221,22 @@ export default function HomePage() {
                 <span className="relative mx-auto grid size-14 place-items-center rounded-full border border-brass/50 bg-ink text-brass">
                   <Icon className="size-5" aria-hidden="true" />
                 </span>
-                <p className="eyebrow mt-8 text-white/40">Step {i + 1}</p>
-                <h3 className="display mt-3 text-3xl">{title}</h3>
-                <p className="mx-auto mt-4 max-w-xs text-sm leading-relaxed text-white/55">{body}</p>
+                <p className="eyebrow mt-8 text-white/40"><T k="home.how.step" vars={{ n: i + 1 }} /></p>
+                <h3 className="display mt-3 text-3xl"><T k={title} /></h3>
+                <p className="mx-auto mt-4 max-w-xs text-sm leading-relaxed text-white/55"><T k={body} /></p>
               </li>
             ))}
           </ol>
           <div className="mt-16 flex justify-center">
             <Link href="/fleet/" className="btn-light">
-              <Car className="size-4" aria-hidden="true" /> Start browsing
+              <Car className="size-4" aria-hidden="true" /> <T k="home.how.start" />
             </Link>
           </div>
         </div>
       </section>
+
+      {/* ───────────── Bridal guarantee & FAQ ───────────── */}
+      <BridalGuaranteeFaq />
 
       {/* ───────────── Conversion banner ───────────── */}
       <section className="py-20 sm:py-28">
@@ -256,26 +249,18 @@ export default function HomePage() {
             <div className="grid gap-10 p-8 sm:p-12 lg:grid-cols-2 lg:p-16">
               <div>
                 <p className="eyebrow flex items-center gap-2 text-ink/70">
-                  <Sparkles className="size-3.5" aria-hidden="true" /> Custom requests
+                  <Sparkles className="size-3.5" aria-hidden="true" /> <T k="home.banner.eyebrow" />
                 </p>
                 <h2 className="display mt-5 text-4xl text-ink sm:text-5xl lg:text-6xl">
-                  Planning a wedding convoy?
+                  <T k="home.banner.title" />
                 </h2>
                 <p className="mt-6 max-w-lg text-base leading-relaxed text-ink/75">
-                  Matched white or black Mercedes convoys with a bridal limousine, plus corporate, airport and long-term
-                  rentals — all quoted individually. Tell Sure.Galaxy your date and we&rsquo;ll put together the cars and a price.
+                  <T k="home.banner.body" />
                 </p>
                 <div className="mt-9 flex flex-wrap gap-3">
-                  <a
-                    href={whatsappLink(
-                      `Hello ${siteConfig.name}, I'd like a quote for a wedding convoy / custom rental.`,
-                    )}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn-dark"
-                  >
-                    <WhatsAppIcon className="size-4" /> Get a convoy quote
-                  </a>
+                  <ChatLink channel="whatsapp" message="home.banner.message" className="btn-dark">
+                    <WhatsAppIcon className="size-4" /> <T k="home.banner.cta" />
+                  </ChatLink>
                   <a href={telLink()} className="btn border border-ink/25 text-ink hover:bg-ink/5">
                     <Phone className="size-4" aria-hidden="true" /> {siteConfig.phoneDisplay}
                   </a>

@@ -1,11 +1,13 @@
 import type { ReactNode } from "react";
 import type { Metadata, Viewport } from "next";
-import { Instrument_Serif, Inter_Tight } from "next/font/google";
+import { Instrument_Serif, Inter_Tight, Noto_Sans_Ethiopic, Noto_Serif_Ethiopic } from "next/font/google";
 import "./globals.css";
 import { siteConfig } from "@/config/site";
 import { DemoBanner } from "@/components/DemoBanner";
 import { Navbar } from "@/components/Navbar";
 import { Footer } from "@/components/Footer";
+import { LanguageProvider } from "@/context/LanguageContext";
+import { LANG_INIT_SCRIPT } from "@/lib/language";
 
 const display = Instrument_Serif({
   subsets: ["latin"],
@@ -19,6 +21,21 @@ const sans = Inter_Tight({
   subsets: ["latin"],
   variable: "--font-inter-tight",
   display: "swap",
+});
+
+// Not preloaded: the browser only downloads these when Amharic is on the page.
+const ethiopicSans = Noto_Sans_Ethiopic({
+  subsets: ["ethiopic"],
+  variable: "--font-ethiopic-sans",
+  display: "swap",
+  preload: false,
+});
+
+const ethiopicSerif = Noto_Serif_Ethiopic({
+  subsets: ["ethiopic"],
+  variable: "--font-ethiopic-serif",
+  display: "swap",
+  preload: false,
 });
 
 export const metadata: Metadata = {
@@ -35,12 +52,21 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
   return (
-    <html lang="en" className={`${display.variable} ${sans.variable}`}>
+    <html
+      lang="en"
+      className={`${display.variable} ${sans.variable} ${ethiopicSans.variable} ${ethiopicSerif.variable}`}
+      suppressHydrationWarning
+    >
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: LANG_INIT_SCRIPT }} />
+      </head>
       <body className="flex min-h-dvh flex-col">
-        <DemoBanner />
-        <Navbar />
-        <main className="flex-1">{children}</main>
-        <Footer />
+        <LanguageProvider>
+          <DemoBanner />
+          <Navbar />
+          <main className="flex-1">{children}</main>
+          <Footer />
+        </LanguageProvider>
       </body>
     </html>
   );

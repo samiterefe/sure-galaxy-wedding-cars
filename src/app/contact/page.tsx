@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import { ArrowUpRight, Clock, Mail, MapPin, Phone } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
-import type { ComponentType, SVGProps } from "react";
+import type { ComponentType, ReactNode, SVGProps } from "react";
 import { siteConfig } from "@/config/site";
-import { buildTelegramInquiryUrl, cn, mailLink, telLink, whatsappLink } from "@/lib/utils";
+import { cn, mailLink, telLink } from "@/lib/utils";
 import { TelegramIcon, TikTokIcon, WhatsAppIcon } from "@/components/Icons";
+import { ChatLink } from "@/components/ChatLink";
+import { Address, T, TD } from "@/components/T";
+import type { TKey } from "@/data/translations";
 import { ContactForm } from "./ContactForm";
 
 export const metadata: Metadata = {
@@ -13,11 +16,12 @@ export const metadata: Metadata = {
 };
 
 interface ContactChannel {
-  label: string;
+  label: TKey;
   value: string;
-  detail?: string;
-  href: string;
-  cta: string;
+  detail?: ReactNode;
+  /** A plain link, or a chat that opens with a translated message. */
+  href: string | { chat: "whatsapp" | "telegram" };
+  cta: TKey;
   icon: LucideIcon | ComponentType<SVGProps<SVGSVGElement>>;
   external?: boolean;
   featured?: boolean;
@@ -27,43 +31,41 @@ const emailHref = mailLink(`Rental inquiry — ${siteConfig.name}`);
 
 const channels: ContactChannel[] = [
   {
-    label: "WhatsApp",
+    label: "contact.whatsapp",
     value: siteConfig.phoneDisplay,
     detail: siteConfig.phoneLocal,
-    href: whatsappLink(`Hello ${siteConfig.name}, I have a question about renting a car.`),
-    cta: "Start a chat",
+    href: { chat: "whatsapp" },
+    cta: "contact.whatsappCta",
     icon: WhatsAppIcon,
-    external: true,
     featured: true,
   },
   {
-    label: "Telegram",
+    label: "contact.telegram",
     value: `@${siteConfig.telegramUsername}`,
-    detail: "Message us on Telegram",
-    href: buildTelegramInquiryUrl(`Hello ${siteConfig.name}, I have a question about renting a car.`),
-    cta: "Open Telegram",
+    detail: <T k="contact.telegramDetail" />,
+    href: { chat: "telegram" },
+    cta: "contact.telegramCta",
     icon: TelegramIcon,
-    external: true,
   },
   {
-    label: "Phone",
+    label: "contact.phone",
     value: siteConfig.phoneDisplay,
     detail: siteConfig.phoneLocal,
     href: telLink(),
-    cta: "Call now",
+    cta: "contact.phoneCta",
     icon: Phone,
   },
   {
-    label: "TikTok",
+    label: "contact.tiktok",
     value: siteConfig.tiktok.handle,
-    detail: "Follow Sure.Galaxy on TikTok",
+    detail: <T k="contact.tiktokDetail" />,
     href: siteConfig.tiktok.url,
-    cta: "Open TikTok",
+    cta: "contact.tiktokCta",
     icon: TikTokIcon,
     external: true,
   },
   ...(siteConfig.email && emailHref
-    ? [{ label: "Email", value: siteConfig.email, href: emailHref, cta: "Send an email", icon: Mail }]
+    ? [{ label: "contact.email" as const, value: siteConfig.email, href: emailHref, cta: "contact.emailCta" as const, icon: Mail }]
     : []),
 ];
 
@@ -75,18 +77,16 @@ export default function ContactPage() {
         <div className="grain absolute inset-0 opacity-[0.05] mix-blend-overlay" />
         <div className="container-x relative pt-16 pb-36 sm:pt-24 sm:pb-44">
           <p className="eyebrow flex items-center gap-3 text-brass">
-            <span className="h-px w-8 bg-brass" /> Contact
+            <span className="h-px w-8 bg-brass" /> <T k="contact.eyebrow" />
           </p>
           <h1 className="display mt-5 max-w-4xl text-5xl sm:text-7xl lg:text-8xl">
-            Talk to a person, <em className="text-brass-light">not a portal.</em>
+            <T k="contact.title" em="text-brass-light" />
           </h1>
           <p className="mt-6 max-w-xl text-white/55">
-            Wedding dates, convoy quotes or a last-minute car — reach {siteConfig.name} directly on{" "}
-            {siteConfig.phoneDisplay}. WhatsApp is the quickest way to plan your cars.
+            <T k="contact.intro" vars={{ site: siteConfig.name, phone: siteConfig.phoneDisplay }} />
           </p>
           <p className="mt-6 inline-flex items-center gap-2 rounded-full border border-white/15 px-3 py-1.5 text-xs text-white/50">
-            <span className="size-1.5 rounded-full bg-brass" /> {siteConfig.location.area}, {siteConfig.location.line1},{" "}
-            {siteConfig.location.city}
+            <span className="size-1.5 rounded-full bg-brass" /> <Address part="line" />
           </p>
         </div>
       </section>
@@ -94,33 +94,45 @@ export default function ContactPage() {
       {/* Channel cards */}
       <section className="container-x relative z-10 -mt-24 sm:-mt-28">
         <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {channels.map(({ label, value, detail, href, cta, icon: Icon, external, featured }) => (
-            <li key={label}>
-              <a
-                href={href}
-                {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-                className={cn(
-                  "group flex h-full flex-col rounded-3xl border p-7 transition-all duration-500 ease-out-quint hover:-translate-y-1",
-                  featured
-                    ? "border-brass bg-brass text-ink"
-                    : "border-bone-line bg-white text-ink hover:border-ink/30 hover:shadow-[0_24px_60px_-30px_rgba(11,11,12,0.35)]",
-                )}
-              >
+          {channels.map(({ label, value, detail, href, cta, icon: Icon, external, featured }) => {
+            const className = cn(
+              "group flex h-full flex-col rounded-3xl border p-7 transition-all duration-500 ease-out-quint hover:-translate-y-1",
+              featured
+                ? "border-brass bg-brass text-ink"
+                : "border-bone-line bg-white text-ink hover:border-ink/30 hover:shadow-[0_24px_60px_-30px_rgba(11,11,12,0.35)]",
+            );
+            const content = (
+              <>
                 <div className="flex items-start justify-between">
                   <span className={cn("grid size-12 place-items-center rounded-full", featured ? "bg-ink text-brass" : "bg-ink text-paper")}>
                     <Icon className="size-5" aria-hidden="true" />
                   </span>
                   <ArrowUpRight className="size-5 transition-transform duration-500 group-hover:rotate-45" aria-hidden="true" />
                 </div>
-                <p className={cn("eyebrow mt-10", featured ? "text-ink/60" : "text-stone")}>{label}</p>
+                <p className={cn("eyebrow mt-10", featured ? "text-ink/60" : "text-stone")}>
+                  <T k={label} />
+                </p>
                 <p className="mt-2 text-xl font-semibold tracking-tight break-all">{value}</p>
                 {detail && <p className={cn("mt-1 text-sm", featured ? "text-ink/65" : "text-stone")}>{detail}</p>}
                 <p className={cn("mt-6 text-sm font-semibold underline-offset-4 group-hover:underline", featured ? "text-ink" : "text-graphite")}>
-                  {cta}
+                  <T k={cta} />
                 </p>
-              </a>
-            </li>
-          ))}
+              </>
+            );
+            return (
+              <li key={label}>
+                {typeof href === "string" ? (
+                  <a href={href} {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})} className={className}>
+                    {content}
+                  </a>
+                ) : (
+                  <ChatLink channel={href.chat} message="common.question" className={className}>
+                    {content}
+                  </ChatLink>
+                )}
+              </li>
+            );
+          })}
         </ul>
       </section>
 
@@ -128,19 +140,19 @@ export default function ContactPage() {
       <section className="container-x grid gap-6 py-20 lg:grid-cols-[1fr_1.4fr]">
         <div className="rounded-3xl border border-bone-line bg-white p-7 sm:p-10">
           <p className="eyebrow flex items-center gap-2 text-brass-dark">
-            <Clock className="size-3.5" aria-hidden="true" /> Business hours
+            <Clock className="size-3.5" aria-hidden="true" /> <T k="contact.hours" />
           </p>
           <dl className="mt-6 divide-y divide-bone">
             {siteConfig.hours.map((h) => (
               <div key={h.day} className="flex items-center justify-between py-3.5 text-sm">
-                <dt className={cn("font-medium", h.closed ? "text-stone" : "text-ink")}>{h.day}</dt>
-                <dd className={cn("tabular-nums", h.closed ? "text-stone italic" : "text-graphite")}>{h.hours}</dd>
+                <dt className={cn("font-medium", h.closed ? "text-stone" : "text-ink")}><TD v={h.day} /></dt>
+                <dd className={cn("tabular-nums", h.closed ? "text-stone italic" : "text-graphite")}><TD v={h.hours} /></dd>
               </div>
             ))}
           </dl>
           <p className="mt-6 rounded-xl bg-paper p-4 text-xs leading-relaxed text-graphite">
-            <span className="font-semibold text-ink">Office hours to be confirmed.</span> Times shown are placeholders — for
-            wedding days and early pickups, message {siteConfig.phoneDisplay} on WhatsApp.
+            <span className="font-semibold text-ink"><T k="contact.hoursTbc" /></span>{" "}
+            <T k="contact.hoursNote" vars={{ phone: siteConfig.phoneDisplay }} />
           </p>
         </div>
 
@@ -149,17 +161,17 @@ export default function ContactPage() {
           <div className="flex flex-col justify-between gap-4 p-6 sm:flex-row sm:items-center sm:p-7">
             <div>
               <p className="eyebrow flex items-center gap-2 text-brass-dark">
-                <MapPin className="size-3.5" aria-hidden="true" /> Find us
+                <MapPin className="size-3.5" aria-hidden="true" /> <T k="contact.findUs" />
               </p>
               <p className="mt-3 font-semibold">
-                {siteConfig.location.area}, {siteConfig.location.line1}
+                <Address part="line" />
               </p>
               <p className="text-sm text-graphite">
-                {siteConfig.location.city}, {siteConfig.location.country}
+                <Address part="city" />
               </p>
             </div>
             <a href={siteConfig.mapLinkUrl} target="_blank" rel="noopener noreferrer" className="btn-dark shrink-0 px-5 py-3 text-xs">
-              <MapPin className="size-3.5" aria-hidden="true" /> Open in Google Maps
+              <MapPin className="size-3.5" aria-hidden="true" /> <T k="contact.openMaps" />
             </a>
           </div>
           <div className="relative min-h-[360px] flex-1 border-t border-bone-line bg-bone">
@@ -180,13 +192,13 @@ export default function ContactPage() {
         <div className="container-x grid gap-12 lg:grid-cols-[1fr_1.5fr]">
           <div>
             <p className="eyebrow flex items-center gap-3 text-brass-dark">
-              <span className="h-px w-8 bg-current" /> Send an inquiry
+              <span className="h-px w-8 bg-current" /> <T k="contact.form.eyebrow" />
             </p>
             <h2 className="display mt-4 text-4xl sm:text-5xl lg:text-6xl">
-              Tell us what you <em>need.</em>
+              <T k="contact.form.title" />
             </h2>
             <p className="mt-5 max-w-sm leading-relaxed text-graphite">
-              Fill in a few details and review your inquiry — then send it to us on Telegram or WhatsApp in one tap.
+              <T k="contact.form.intro" />
             </p>
           </div>
           <ContactForm />

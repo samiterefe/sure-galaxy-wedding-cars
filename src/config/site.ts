@@ -5,6 +5,8 @@
  * ─────────────────────────────────────────────────────────────
  */
 
+import type { TKey } from "@/data/translations";
+
 export interface BusinessHours {
   day: string;
   hours: string;
@@ -47,6 +49,8 @@ export interface SiteConfig {
     country: string;
     /** Full one-line address. */
     full: string;
+    /** The same address in Amharic. `full` is the area, building and office. */
+    am: { area: string; city: string; country: string; full: string };
   };
   /** Google Maps <iframe> embed URL for the contact page. */
   mapEmbedUrl: string;
@@ -56,7 +60,6 @@ export interface SiteConfig {
   hours: BusinessHours[];
   /** Show the dismissible preview bar at the top of every page. */
   showDemoNotice: boolean;
-  demoNotice: string;
 }
 
 /**
@@ -83,11 +86,12 @@ export const siteConfig: SiteConfig = {
   telegramUsername: TELEGRAM_USERNAME, // PLACEHOLDER — confirm with client
   telegramUrl: `https://t.me/${TELEGRAM_USERNAME}`,
   location: {
-    line1: "Awlo Business Center",
+    line1: "Awlo Building, Office No. 409",
     area: "Bole Medhaniyalem",
     city: "Addis Ababa",
     country: "Ethiopia",
-    full: "Bole Medhaniyalem, Awlo Business Center, Addis Ababa, Ethiopia",
+    full: "Bole Medhaniyalem, Awlo Building, Office No. 409, Addis Ababa",
+    am: { area: "ቦሌ መድኃኒያለም", city: "አዲስ አበባ", country: "ኢትዮጵያ", full: "ቦሌ መድኃኒያለም አውሎ ህንፃ ቢሮ ቁጥር 409" },
   },
   mapEmbedUrl:
     "https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d5808.491902157539!2d38.788353199999996!3d8.9957224!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x164b8502b9fde827%3A0xa2de1724cdb233da!2sAwlo%20Business%20center!5e1!3m2!1sen!2set!4v1796995743635!5m2!1sen!2set",
@@ -102,12 +106,11 @@ export const siteConfig: SiteConfig = {
     { day: "Sunday", hours: "By appointment", closed: true },
   ],
   showDemoNotice: true,
-  demoNotice:
-    "Official Fleet Showcase — Sure.Galaxy Wedding Cars • Contact +251 912 623 155 for Custom Wedding & Rental Quotes",
 };
 
-export const navLinks: ReadonlyArray<{ href: string; label: string }> = [
-  { href: "/", label: "Home" },
-  { href: "/fleet/", label: "Fleet" },
-  { href: "/contact/", label: "Contact" },
+/** /agreement is deliberately not listed: the owner sends that link directly. */
+export const navLinks: ReadonlyArray<{ href: string; key: TKey }> = [
+  { href: "/", key: "nav.home" },
+  { href: "/fleet/", key: "nav.fleet" },
+  { href: "/contact/", key: "nav.contact" },
 ];

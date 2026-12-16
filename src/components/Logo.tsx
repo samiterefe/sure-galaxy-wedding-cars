@@ -5,7 +5,7 @@ import { cn } from "@/lib/utils";
 export function Logo({ className }: { className?: string }) {
   return (
     <Link href="/" className={cn("group flex items-center gap-3", className)} aria-label={`${siteConfig.name} — home`}>
-      <span className="relative grid size-9 place-items-center rounded-full border border-brass/60 font-display text-xl text-brass transition group-hover:bg-brass group-hover:text-ink">
+      <span className="relative grid size-9 shrink-0 place-items-center max-[379px]:hidden rounded-full border border-brass/60 font-display text-xl text-brass transition group-hover:bg-brass group-hover:text-ink">
         {siteConfig.wordmark.charAt(0)}
         <span aria-hidden="true" className="absolute -top-0.5 -right-0.5 size-1.5 rounded-full bg-brass-light" />
       </span>
