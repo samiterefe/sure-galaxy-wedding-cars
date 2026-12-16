@@ -19,7 +19,7 @@ import { SafeImage } from "@/components/SafeImage";
 import { QuickFinder } from "@/components/QuickFinder";
 import { VehicleCard } from "@/components/VehicleCard";
 import { SectionHeading } from "@/components/SectionHeading";
-import { WhatsAppIcon } from "@/components/Icons";
+import { TelegramIcon, WhatsAppIcon } from "@/components/Icons";
 
 const pillars = [
   {
@@ -105,19 +105,19 @@ export default function HomePage() {
             </h1>
             <p className="mt-7 max-w-xl animate-fade-up text-base leading-relaxed text-white/65 [animation-delay:160ms] sm:text-lg">
               Luxury wedding convoys, bridal limousines and executive Mercedes &amp; SUV rentals across{" "}
-              {siteConfig.location.city} — custom quotes and direct booking on WhatsApp.
+              {siteConfig.location.city} — custom quotes and direct booking on Telegram &amp; WhatsApp.
             </p>
             <div className="mt-9 flex animate-fade-up flex-wrap gap-3 [animation-delay:240ms]">
               <Link href="/fleet/" className="btn-brass">
                 Explore the Fleet <ArrowRight className="size-4" aria-hidden="true" />
               </Link>
               <a
-                href={whatsappLink(`Hello ${siteConfig.name}, I'd like to ask about renting a car.`)}
+                href={siteConfig.telegramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="btn-ghost-light"
               >
-                <WhatsAppIcon className="size-4" /> WhatsApp {siteConfig.phoneDisplay}
+                <TelegramIcon className="size-4" /> Message on Telegram
               </a>
             </div>
             <div className="mt-7 flex animate-fade-up flex-col gap-2.5 text-sm text-white/60 [animation-delay:280ms] sm:flex-row sm:flex-wrap sm:gap-x-6">
